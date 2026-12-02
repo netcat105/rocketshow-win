@@ -49,6 +49,17 @@
                 </executions>
             </plugin>
 
+            <plugin>
+                <!-- The tests keep their data in the build folder, not in the documents of the user -->
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <configuration>
+                    <systemPropertyVariables>
+                        <user.home>${project.build.directory}/test-home</user.home>
+                    </systemPropertyVariables>
+                </configuration>
+            </plugin>
+
             <!-- The shared lighting engine works out the lights (engine.wasm, see docs/lighting-engine.md): it is built,
                  not kept in the repository, and a build without it has no lights -->
             <plugin>

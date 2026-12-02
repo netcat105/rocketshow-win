@@ -10,6 +10,7 @@ import com.ascargon.rocketshow.midi.MidiDeviceOutService;
 import com.ascargon.rocketshow.play.PlayerService;
 import com.ascargon.rocketshow.scheduler.SchedulerService;
 import com.ascargon.rocketshow.settings.SettingsUpdateSystemService;
+import com.ascargon.rocketshow.util.AppDirectories;
 import com.ascargon.rocketshow.util.ErrorLogAppender;
 import com.ascargon.rocketshow.util.ErrorLogService;
 import org.apache.logging.log4j.LogManager;
@@ -33,6 +34,9 @@ public class RocketShowApplication {
     private static ConfigurableApplicationContext context;
 
     public static void main(String[] args) {
+        // Before Spring and the logging start: they read the data folder from the system properties
+        AppDirectories.prepare();
+
         ConfigurableApplicationContext context = SpringApplication.run(RocketShowApplication.class, args);
 
         // Initially update the system, based on the settings

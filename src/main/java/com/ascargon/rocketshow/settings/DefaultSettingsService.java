@@ -1,6 +1,5 @@
 package com.ascargon.rocketshow.settings;
 
-import com.ascargon.rocketshow.RocketShowApplication;
 import com.ascargon.rocketshow.api.RemoteDevice;
 import com.ascargon.rocketshow.audio.AudioBus;
 import com.ascargon.rocketshow.lighting.OlaPlugin;
@@ -16,7 +15,6 @@ import org.apache.logging.log4j.core.config.Configurator;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.system.ApplicationHome;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import tools.jackson.databind.ObjectMapper;
@@ -66,10 +64,12 @@ public class DefaultSettingsService implements SettingsService {
 
         this.directory = directory;
         if (this.directory == null || this.directory.isEmpty()) {
-            this.directory = new ApplicationHome(RocketShowApplication.class).getDir().toString();
-            if (isReadOnlyFileSystem()) {
-                this.directory = "/data/rocketshow";
-            }
+            this.directory = AppDirectories.getDataDirectory().getAbsolutePath();
+        }
+
+        File dataDirectory = new File(this.directory);
+        if (!dataDirectory.isDirectory() && !dataDirectory.mkdirs()) {
+            logger.error("Could not create the folder {}", dataDirectory.getAbsolutePath());
         }
 
         try {
