@@ -63,21 +63,23 @@ Pi of the original project.
 
 ### Build
 
+Needs the JDK 21, Rust and, on Windows, Git Bash for the shell scripts. The Maven wrapper installs Node.js and builds
+the web app itself.
+
 1. Build the lighting engine once (and again when Rocket Show moves to another revision of it):
    `sh testing/build-lighting-engine.sh`. It needs Rust with the target `wasm32-unknown-unknown`
    (`rustup target add wasm32-unknown-unknown`); the build fails without it, see
    [docs/lighting-engine.md](./docs/lighting-engine.md).
-2. Build: `./mvnw clean package -Dmaven.test.skip=true`
-3. Start: `java -jar target/rocketshow.jar`
+2. Build: `mvnw.cmd clean package -DskipTests` (`./mvnw` in Git Bash, on Linux or macOS). The jar is
+   `target\rocketshow.jar`.
+3. Start: `java -jar target\rocketshow.jar` (with GStreamer on the PATH, see `dist\start.bat`)
 4. Open the web app on http://localhost:8080
 
-Use this command to skip tests and NPM build:
-```shell
-./mvnw package -Dskip.npm -Dmaven.test.skip=true && java -jar target/rocketshow.jar
-```
+To skip the tests and the build of the web app (e.g. when only the server changed):
 
-For frequent builds, you might want to comment out the frontend-maven-plugin in the POM and make use of the Maven
-parameter `-DskipTests`.
+```bat
+mvnw.cmd package -Dskip.npm -DskipTests && java -jar target\rocketshow.jar
+```
 
 ### Documentation screenshots
 
@@ -86,28 +88,35 @@ instead of a device. Retake them after changing a screen, see [docs/screenshots/
 
 ### Testing
 
-See [testing/README.md](./testing/README.md) for the test strategy (unit tests, device self-test and the
-hardware-in-the-loop rig) and the open todos.
+- Server: `mvnw.cmd test -Dskip.npm`. The tests playing media need GStreamer; without it they are skipped.
+- Web app: `npx ng test --watch=false` in `src/main/webapp`
+- Smoke test of the built jar in a browser (initial setup, examples, compositions, sets, designer, settings, Art-Net):
+  start the jar, then `npm install`, `npx playwright install chromium` and `node smoke.mjs` in `testing/smoke`
+
+See [testing/README.md](./testing/README.md) for the test strategy. Its device self-test and hardware-in-the-loop rig
+are the ones of the Raspberry Pi and not part of this fork.
 
 ### Local Angular frontend development
 
-While developing the web app, it might be convenient to start an Angular server:
+While developing the web app, an Angular server reloads it on every change:
 
-1. Add this entry to your hosts file (`C:\Windows\System32\drivers\etc\hosts`) to connect to a rocketshow.local server: `127.0.0.1 app.rocketshow.local`. If you connect to another device not behind mDNS rocketshow.local, you need to add the IP with rocketshow.local as well.
-2. Install npm packages (force required because some dependency conflicts): `cd src/main/webapp && npm install --force`
-3. Start the server with a local backend `npx serve` or a device backend `ng serve --host app.rocketshow.local --port 4200`
-4. Open the web application: http://localhost:4200
+1. Start Rocket Show (the backend) on http://localhost:8080
+2. Install the npm packages (forced because of some dependency conflicts): `cd src/main/webapp && npm install --force`
+3. Start the server: `npx ng serve`. It talks to the backend set as `localBackend` in
+   `src/main/webapp/src/environments/environment.ts` (`localhost:8080`).
+4. Open the web app: http://localhost:4200
 
 ### Debugging
 
-Set GST_DEBUG before starting to debug GStreamer, e.g. in the window of `start.bat`:
+Set GST_DEBUG before starting to debug GStreamer, e.g. in a command prompt in the folder of Rocket Show:
 
 ```bat
 set GST_DEBUG=3
-java -jar rocketshow.jar
+start.bat
 ```
 
-Pipelines can be tested with gst-launch-1.0 of the GStreamer installation:
+Pipelines can be tested with the tools in the folder bin of GStreamer (e.g.
+`C:\Program Files\gstreamer\1.0\msvc_x86_64\bin`):
 
 ```bat
 gst-launch-1.0 videotestsrc ! videoconvert ! d3d11videosink
@@ -117,21 +126,20 @@ gst-device-monitor-1.0 Audio/Sink
 
 The log is in `Documents\RocketShow\log`.
 
-### Health check and system test
+### Health check
 
 Use the following HTTP endpoint to check the health (available without security): `GET /api/system/health`
-
-Use the following HTTP endpoint to run some system tests (available without security, as long as the initial setup is not yet completed): `POST /api/system/test`
 
 ## Deployment
 
 The CI (`.github/workflows/ci.yml`) builds the distribution for Windows (artifact `rocketshow-windows`: the jar,
-`designer_template.json` and `start.bat`) and starts it on Windows with the GStreamer runtime. To build it yourself:
+`designer_template.json` and `start.bat`) and starts it on Windows with the GStreamer runtime. To build it yourself in PowerShell:
 
-```shell
-./mvnw clean package -DskipTests
-mkdir -p target/windows/RocketShow
-cp target/rocketshow.jar dist/designer_template.json dist/start.bat target/windows/RocketShow/
+```powershell
+.\mvnw.cmd clean package -DskipTests
+New-Item -ItemType Directory -Force target\windows\RocketShow
+Copy-Item target\rocketshow.jar, dist\designer_template.json, dist\start.bat target\windows\RocketShow
+Compress-Archive -Force target\windows\RocketShow target\RocketShow-windows.zip
 ```
 
 ## Code structure
@@ -140,10 +148,10 @@ cp target/rocketshow.jar dist/designer_template.json dist/start.bat target/windo
 
 #### Overview
 
-The Rocket Show server is written in Java and uses Spring
+The Rocket Show server is written in Java 21 and uses Spring
 Boot ([https://spring.io/projects/spring-boot](https://spring.io/projects/spring-boot)).
-Gstreamer ([https://gstreamer.freedesktop.org/](https://gstreamer.freedesktop.org/)), a framework written in C, is
-included as multimedia playback backend.
+GStreamer ([https://gstreamer.freedesktop.org/](https://gstreamer.freedesktop.org/)), a framework written in C, is the
+multimedia playback backend. It is installed on its own and called through JNA (gst1-java-core).
 
 Spring services are autowired into each other (dependency injection). The interface is named XyService, the
 corresponding implementation is called DefaultXyService.
@@ -157,7 +165,8 @@ The code is structured in different modules, which are described in more details
 
 ##### Base functionalities
 
-A few base services and models lie in the root folder (e.g. settings, session-handling).
+The settings (`settings`, with the examples a new installation gets in `ExampleContent`) and the state kept between
+starts (`session`).
 
 ##### Api
 
@@ -168,28 +177,35 @@ interfaces are exposed as well as some web sockets for time critical topics or w
 
 Services related to audio playback.
 
-The Gstreamer audio pipeline looks like this:
+The devices of Windows are listed with the device monitor of GStreamer (`DefaultAudioService`). The GStreamer audio
+pipeline of each device looks like this:
 ```
-uridecodebin
--> audioconvert mix-matrix=...
+uridecodebin (each audio file of the composition)
+-> audioconvert mix-matrix=... (the channels of the file to the ones of its bus)
 -> audioresample
 -> audiomixer
--> capsfilter audio/x-raw,rate=48000,channels=2
-(-> level)
+-> capsfilter audio/x-raw,rate=<audio rate of the settings>,channels=<channels of the buses on the device>
+(-> level, for the monitor of the web app)
+(-> tee, with branches measuring the buses the lights follow)
 -> queue
 -> volume
 -> audioconvert
--> audioresample
+-> audioresample (to the format Windows mixes in)
 -> wasapi2sink (wasapisink, if missing)
 ```
 
 ##### Composition
 
-Handling the composition and the composition player.
+The compositions, the sets and the media files.
 
-##### Gstreamer
+##### GStreamer
 
-Rocket Show specific calls to the native Gstreamer C api.
+Finding GStreamer on Windows (`DefaultGstreamerInitService`) and Rocket Show specific calls to its C API.
+
+##### Health
+
+The health of the unit shown in the web app: little free disk space, a universe which can't be sent, recent errors in
+the log (e.g. GStreamer missing).
 
 ##### Lighting
 
@@ -202,7 +218,17 @@ engine what plays. See [docs/lighting-engine.md](./docs/lighting-engine.md).
 
 ##### MIDI
 
-MIDI input, output routing and mapping.
+MIDI input, output routing and mapping, MIDI timecode, MIDI show control and MIDI machine control, with the MIDI
+devices of Windows (`javax.sound.midi`).
+
+##### Online
+
+The link to an account of the online designer.
+
+##### Play
+
+The player service and the composition players, building the GStreamer pipeline of a composition
+(`CompositionPipelineBuilder`).
 
 ##### Scheduler
 
@@ -218,6 +244,12 @@ Various utilities used across the project, e.g. `AppDirectories` (the data folde
 
 The monitors of Windows and the window the videos play in (`VideoWindow`, `DisplayService`).
 
+##### Update
+
+The version of Rocket Show.
+
 ### Web app
 
-TODO
+The web app is an Angular application in `src/main/webapp`, built into the jar by Maven. It talks to the server
+through the REST API and web sockets. The designer comes from the npm package `@rocketshow/designer`. The texts are
+translated in `src/main/webapp/src/assets/i18n` (de, en, es, fr, it, pt, zh).
