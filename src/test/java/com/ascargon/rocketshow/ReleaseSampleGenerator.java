@@ -5,7 +5,6 @@ import com.ascargon.rocketshow.composition.Set;
 import com.ascargon.rocketshow.session.Session;
 import com.ascargon.rocketshow.settings.DefaultSettingsService;
 import com.ascargon.rocketshow.settings.Settings;
-import com.ascargon.rocketshow.update.UpdateState;
 import jakarta.xml.bind.JAXBContext;
 import jakarta.xml.bind.Marshaller;
 import org.junit.jupiter.api.Test;
@@ -45,7 +44,6 @@ class ReleaseSampleGenerator {
 
         write(Settings.class, getSettings(), releasePath.resolve("settings.xml"));
         write(Session.class, new SampleFiller().fill(new Session()), releasePath.resolve("session.xml"));
-        write(UpdateState.class, new SampleFiller().fill(new UpdateState()), releasePath.resolve("update.xml"));
 
         Composition composition = new SampleFiller().fill(new Composition());
         composition.setName(COMPOSITION_NAME);

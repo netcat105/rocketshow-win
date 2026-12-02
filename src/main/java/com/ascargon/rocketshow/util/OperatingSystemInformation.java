@@ -20,14 +20,9 @@ public class OperatingSystemInformation {
         UNKNOWN, T32, T64
     }
 
-    public enum RaspberryVersion {
-        UNKNOWN, MODEL_3, MODEL_4, MODEL_5
-    }
-
     private Type type = Type.UNKNOWN;
     private SubType subType = SubType.UNKNOWN;
     private ArchitectureType architectureType = ArchitectureType.UNKNOWN;
-    private RaspberryVersion raspberryVersion = RaspberryVersion.UNKNOWN;
 
     public Type getType() {
         return type;
@@ -51,14 +46,6 @@ public class OperatingSystemInformation {
 
     public void setArchitectureType(ArchitectureType architectureType) {
         this.architectureType = architectureType;
-    }
-
-    public RaspberryVersion getRaspberryVersion() {
-        return raspberryVersion;
-    }
-
-    public void setRaspberryVersion(RaspberryVersion raspberryVersion) {
-        this.raspberryVersion = raspberryVersion;
     }
 
 }

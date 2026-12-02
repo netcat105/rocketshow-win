@@ -16,8 +16,6 @@ import com.ascargon.rocketshow.midi.MidiTimecodeService;
 import com.ascargon.rocketshow.play.CompositionPipelineBuilder;
 import com.ascargon.rocketshow.play.CompositionPlayer;
 import com.ascargon.rocketshow.play.DefaultPlayerService;
-import com.ascargon.rocketshow.raspberry.ActionTriggerRaspberryGpio;
-import com.ascargon.rocketshow.raspberry.RaspberryGpioOutService;
 import com.ascargon.rocketshow.scheduler.ScheduledComposition;
 import com.ascargon.rocketshow.session.Session;
 import com.ascargon.rocketshow.session.SessionService;
@@ -85,7 +83,7 @@ class RenameCompositionTest {
         compositionService = new DefaultCompositionService(settingsService, capabilitiesService, gstDiscovererService, designerService);
         playerService = new DefaultPlayerService(mock(NotificationService.class), settingsService, compositionService, setService, sessionService,
                 mock(LightingService.class), designerService, mock(MidiTimecodeService.class), mock(ActionExecutionService.class),
-                capabilitiesService, mock(CompositionPipelineBuilder.class), mock(RaspberryGpioOutService.class), mock(GstreamerInitService.class));
+                capabilitiesService, mock(CompositionPipelineBuilder.class), mock(GstreamerInitService.class));
         compositionController = new CompositionController(mock(ControllerService.class), compositionService, playerService, designerService, settingsService);
     }
 
@@ -157,9 +155,6 @@ class RenameCompositionTest {
         ActionTriggerMidi midiTrigger = new ActionTriggerMidi();
         midiTrigger.getActionList().add(select("Intro"));
         settings.getActionTriggerMidiList().add(midiTrigger);
-        ActionTriggerRaspberryGpio gpioTrigger = new ActionTriggerRaspberryGpio();
-        gpioTrigger.getActionList().add(select("Intro"));
-        settings.getActionTriggerRaspberryGpioList().add(gpioTrigger);
         settingsService.save();
     }
 
@@ -192,7 +187,6 @@ class RenameCompositionTest {
         assertEquals("Opening", settings.getDefaultComposition());
         assertEquals("Opening", settings.getScheduledCompositionList().getFirst().getCompositionName());
         assertEquals("Opening", selectedComposition(settings.getActionTriggerMidiList()));
-        assertEquals("Opening", selectedComposition(settings.getActionTriggerRaspberryGpioList()));
 
         // Still selected, at the same position of the set
         assertEquals("Opening", playerService.getCompositionName());

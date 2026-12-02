@@ -25,6 +25,34 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
  */
 public class StrictXml {
 
+    // The parts of the Raspberry Pi, which the Windows version doesn't have: their settings and actions are dropped
+    public final static Set<String> RASPBERRY_ELEMENTS = Set.of(
+            "actionSystem",
+            "actionRaspberryGpio",
+            "actionTriggerRaspberryGpioList",
+            "raspberryGpioOutputPinBcmList",
+            "enableRaspberryGpio",
+            "raspberryGpioDebounceMillis",
+            "raspberryGpioNoHardwareTrigger",
+            "raspberryGpioTimerPeriodMillis",
+            "raspberryGpioCyclesHigh",
+            "lanStaticIpEnable",
+            "lanIpAddress",
+            "lanSubnetMask",
+            "lanGateway",
+            "lanDns1",
+            "lanDns2",
+            "wlanApEnable",
+            "wlanApSsid",
+            "wlanApPassphrase",
+            "wlanApSsidHide",
+            "wlanApHwMode",
+            "wlanApChannel",
+            "wlanApCountryCode",
+            "updateTestBranch",
+            "tlsEnable"
+    );
+
     // Elements that are not read on purpose, per file type
     private final static Map<Class<?>, Set<String>> IGNORED_ELEMENTS = Map.of(
             Composition.class, Set.of(
@@ -75,7 +103,7 @@ public class StrictXml {
 
         Unmarshaller unmarshaller = JAXBContext.newInstance(type).createUnmarshaller();
         unmarshaller.setEventHandler(event -> {
-            if (filter.startedElement == null || !ignoredElements.contains(filter.startedElement)) {
+            if (filter.startedElement == null || !(ignoredElements.contains(filter.startedElement) || RASPBERRY_ELEMENTS.contains(filter.startedElement))) {
                 problems.add(event.getMessage());
             }
 

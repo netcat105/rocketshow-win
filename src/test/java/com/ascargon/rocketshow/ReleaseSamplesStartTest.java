@@ -7,11 +7,7 @@ import com.ascargon.rocketshow.lighting.designer.DesignerService;
 import com.ascargon.rocketshow.lighting.designer.Project;
 import com.ascargon.rocketshow.settings.SettingsService;
 import com.ascargon.rocketshow.settings.SettingsUpdateSystemService;
-import com.ascargon.rocketshow.update.UpdateService;
-import com.ascargon.rocketshow.util.FactoryResetService;
-import com.ascargon.rocketshow.util.RebootService;
-import com.ascargon.rocketshow.util.ShutdownService;
-import com.ascargon.rocketshow.util.SshService;
+import com.ascargon.rocketshow.util.AppRestartService;
 import org.apache.commons.io.FileUtils;
 import org.junit.jupiter.api.DynamicTest;
 import org.junit.jupiter.api.TestFactory;
@@ -42,8 +38,8 @@ import static org.mockito.Mockito.mockingDetails;
  */
 class ReleaseSamplesStartTest {
 
-    // Saving the settings writes system files and runs system commands. Never really run the others.
-    private final static List<Class<?>> SYSTEM_SERVICES = List.of(SettingsUpdateSystemService.class, RebootService.class, ShutdownService.class, FactoryResetService.class, SshService.class, UpdateService.class);
+    // Saving the settings writes system files. Never really restart the app either.
+    private final static List<Class<?>> SYSTEM_SERVICES = List.of(SettingsUpdateSystemService.class, AppRestartService.class);
 
     @TempDir
     Path tempPath;

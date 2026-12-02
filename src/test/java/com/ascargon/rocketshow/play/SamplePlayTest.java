@@ -10,7 +10,6 @@ import com.ascargon.rocketshow.gstreamer.GstreamerInitService;
 import com.ascargon.rocketshow.lighting.LightingService;
 import com.ascargon.rocketshow.lighting.designer.DesignerService;
 import com.ascargon.rocketshow.midi.MidiTimecodeService;
-import com.ascargon.rocketshow.raspberry.RaspberryGpioOutService;
 import com.ascargon.rocketshow.session.Session;
 import com.ascargon.rocketshow.session.SessionService;
 import com.ascargon.rocketshow.settings.Capabilities;
@@ -61,7 +60,7 @@ class SamplePlayTest {
 
         playerService = new DefaultPlayerService(mock(NotificationService.class), TestSettings.inDirectory(directory), compositionService, new DefaultSetService(),
                 sessionService, mock(LightingService.class), mock(DesignerService.class), mock(MidiTimecodeService.class), actionExecutionService,
-                capabilitiesService, mock(CompositionPipelineBuilder.class), mock(RaspberryGpioOutService.class), mock(GstreamerInitService.class));
+                capabilitiesService, mock(CompositionPipelineBuilder.class), mock(GstreamerInitService.class));
     }
 
     @Test

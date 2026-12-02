@@ -12,7 +12,6 @@ import com.ascargon.rocketshow.gstreamer.GstreamerInitService;
 import com.ascargon.rocketshow.lighting.LightingService;
 import com.ascargon.rocketshow.lighting.designer.DesignerService;
 import com.ascargon.rocketshow.midi.MidiTimecodeService;
-import com.ascargon.rocketshow.raspberry.RaspberryGpioOutService;
 import com.ascargon.rocketshow.session.Session;
 import com.ascargon.rocketshow.session.SessionService;
 import com.ascargon.rocketshow.settings.Capabilities;
@@ -82,7 +81,7 @@ class PlayerSetTest {
     private DefaultPlayerService start() {
         return new DefaultPlayerService(mock(NotificationService.class), settingsService, compositionService, setService, sessionService,
                 mock(LightingService.class), designerService, mock(MidiTimecodeService.class), mock(ActionExecutionService.class),
-                capabilitiesService, mock(CompositionPipelineBuilder.class), mock(RaspberryGpioOutService.class), mock(GstreamerInitService.class));
+                capabilitiesService, mock(CompositionPipelineBuilder.class), mock(GstreamerInitService.class));
     }
 
     private static Set set(String name, String... compositionNames) {

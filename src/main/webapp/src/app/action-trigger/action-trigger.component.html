@@ -13,12 +13,6 @@
   ></app-action-trigger-composition>
 }
 
-@if (getTriggerType() == 'RASPBERRY_GPIO') {
-  <app-action-trigger-raspberry-gpio
-    [trigger]="trigger"
-  ></app-action-trigger-raspberry-gpio>
-}
-
 <!-- Action list -->
 <app-action-list [actionList]="trigger.actionList"></app-action-list>
 

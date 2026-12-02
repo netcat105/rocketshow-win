@@ -2,8 +2,6 @@ package com.ascargon.rocketshow.online;
 
 import com.ascargon.rocketshow.settings.SettingsService;
 import com.ascargon.rocketshow.util.AtomicFile;
-import com.ascargon.rocketshow.util.DeviceInformation;
-import com.ascargon.rocketshow.util.DeviceInformationService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -36,21 +34,13 @@ public class DefaultDeviceIdentifierService implements DeviceIdentifierService {
     public final static String FILE_NAME = "device-identifier";
 
     private final SettingsService settingsService;
-    private final DeviceInformationService deviceInformationService;
 
-    public DefaultDeviceIdentifierService(SettingsService settingsService, DeviceInformationService deviceInformationService) {
+    public DefaultDeviceIdentifierService(SettingsService settingsService) {
         this.settingsService = settingsService;
-        this.deviceInformationService = deviceInformationService;
     }
 
     @Override
     public synchronized String getIdentifier() throws IOException {
-        DeviceInformation deviceInformation = deviceInformationService.getDeviceInformation();
-
-        if (deviceInformation != null && deviceInformation.isAvailable() && deviceInformation.getSerial() != null && !deviceInformation.getSerial().isBlank()) {
-            return hash(deviceInformation.getSerial());
-        }
-
         return hash(getRandomId());
     }
 

@@ -92,12 +92,11 @@ describe("Settings", () => {
   });
 
   it("fills in what is missing before saving", () => {
-    load({ deviceName: "", wlanApSsid: "", remoteDeviceList: [{ name: "", host: "" }, { name: "Drums", host: "10.0.0.2" }] });
+    load({ deviceName: "", remoteDeviceList: [{ name: "", host: "" }, { name: "Drums", host: "10.0.0.2" }] });
 
     const saved = savedSettings();
 
     expect(saved.deviceName).toBe("Rocket Show");
-    expect(saved.wlanApSsid).toBe("Rocket Show");
     expect(saved.remoteDeviceList[0].name).toBe("Unit 1");
     expect(saved.remoteDeviceList[0].host).toBe("192.168.1.22");
     expect(saved.remoteDeviceList[1].name).toBe("Drums");
@@ -113,22 +112,5 @@ describe("Settings", () => {
     expect(saved.settingOfALaterRelease).toEqual({ kept: true });
     expect(saved.midiInDevice).toBeNull();
     expect(saved.midiOutDevice).toBeNull();
-  });
-
-  it("refuses a passphrase which would leave the access point open", () => {
-    load({ deviceName: "Stage left", wlanApEnable: true, wlanApPassphrase: "1234567" });
-
-    settings.save();
-
-    // Nothing saved
-    http.expectNone("system/settings");
-    expect(toastrService.error).toHaveBeenCalled();
-    expect(settings.savingSettings).toBeFalse();
-  });
-
-  it("saves a passphrase of 8 characters", () => {
-    load({ deviceName: "Stage left", wlanApEnable: true, wlanApPassphrase: "12345678" });
-
-    expect(savedSettings().wlanApPassphrase).toBe("12345678");
   });
 });

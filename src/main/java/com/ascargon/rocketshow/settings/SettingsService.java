@@ -10,7 +10,6 @@ public interface SettingsService {
 
     Settings getSettings();
 
-    boolean isReadOnlyFileSystem();
 
     void setSettings(Settings settings);
 

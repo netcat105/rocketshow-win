@@ -2,7 +2,6 @@ package com.ascargon.rocketshow;
 
 import com.ascargon.rocketshow.api.NotificationService;
 import com.ascargon.rocketshow.audio.AudioDeviceKeepOpenService;
-import com.ascargon.rocketshow.image.ImageDisplayingService;
 import com.ascargon.rocketshow.lighting.designer.DesignerService;
 import com.ascargon.rocketshow.lighting.designer.FixtureService;
 import com.ascargon.rocketshow.midi.MidiDeviceInService;
@@ -45,9 +44,6 @@ public class RocketShowApplication {
 
         // Initialize the notification service
         context.getBean(NotificationService.class);
-
-        // Load the image displayer service to initially display a black screen, if required
-        context.getBean(ImageDisplayingService.class);
 
         // Initialize the player to start the default composition, if required
         context.getBean(PlayerService.class);

@@ -137,20 +137,14 @@ export class AuthService {
   setup(
     language: string,
     deviceName: string,
-    password: string,
-    wifiApEnabled: boolean,
-    wifiApPassword: string,
-    tlsEnabled: boolean
+    password: string
   ) {
     return this.http.post<AuthState>(
       'auth/setup',
       {
         "language": language,
         "deviceName": deviceName,
-        "password": password,
-        "wifiApEnabled": wifiApEnabled,
-        "wifiApPassword": wifiApPassword,
-        "tlsEnabled": tlsEnabled
+        "password": password
       },
       { withCredentials: true }
     ).pipe(

@@ -20,8 +20,6 @@ class ApiSecurityTest extends ApiTest {
 
         assertAllowed(get("/api/auth/me"));
         assertAllowed(get("/api/system/health"));
-        assertAllowed(get("/api/system/device-information"));
-        assertAllowed(get("/api/system/update-state"));
     }
 
     @Test
@@ -32,9 +30,6 @@ class ApiSecurityTest extends ApiTest {
         assertDenied(get("/api/composition/list"));
         assertDenied(get("/api/file/get").param("name", "song.wav").param("type", "AUDIO"));
         assertDenied(get("/api/system/create-backup"));
-        assertDenied(post("/api/system/reboot"));
-        assertDenied(post("/api/system/shutdown"));
-        assertDenied(post("/api/system/enable-ssh"));
         assertDenied(post("/api/system/execute-action").contentType(MediaType.APPLICATION_JSON).content("{}"));
         assertDenied(post("/api/composition/delete").param("name", "Song"));
         assertDenied(post("/api/scenes/active").param("projectName", "Club").contentType(MediaType.APPLICATION_JSON).content("[]"));
@@ -67,7 +62,6 @@ class ApiSecurityTest extends ApiTest {
         assertDenied(get("/api/lead-sheet/list").header(ApiKeyAuthFilter.API_KEY_HEADER_NAME, API_KEY));
         assertDenied(post("/api/session/set-play-view-mode").param("value", "setlist").header(ApiKeyAuthFilter.API_KEY_HEADER_NAME, API_KEY));
         assertDenied(post("/api/session/set-play-mode").param("value", "scenes").header(ApiKeyAuthFilter.API_KEY_HEADER_NAME, API_KEY));
-        assertDenied(post("/api/system/factory-reset").header(ApiKeyAuthFilter.API_KEY_HEADER_NAME, API_KEY));
         assertDenied(post("/api/auth/change-password").header(ApiKeyAuthFilter.API_KEY_HEADER_NAME, API_KEY)
                 .contentType(MediaType.APPLICATION_JSON).content("{\"oldPassword\": \"x\", \"newPassword\": \"y\"}"));
 
@@ -76,20 +70,17 @@ class ApiSecurityTest extends ApiTest {
     }
 
     @Test
-    void provisioningNeedsNoLoginBeforeTheSetup() throws Exception {
+    void theVersionNeedsNoLoginBeforeTheSetup() throws Exception {
         assertAllowed(get("/api/system/current-version"));
-        assertAllowed(post("/api/system/test"));
     }
 
     @Test
-    void provisioningNeedsTheAdminAfterTheSetup() throws Exception {
+    void theVersionNeedsTheAdminAfterTheSetup() throws Exception {
         MockHttpSession admin = loginAsAdmin();
         addApiKey();
 
         assertDenied(get("/api/system/current-version"));
         assertDenied(get("/api/system/current-version").header(ApiKeyAuthFilter.API_KEY_HEADER_NAME, API_KEY));
-        assertDenied(post("/api/system/update"));
-        assertDenied(post("/api/system/update").header(ApiKeyAuthFilter.API_KEY_HEADER_NAME, API_KEY));
 
         assertAllowed(get("/api/system/current-version").session(admin));
     }

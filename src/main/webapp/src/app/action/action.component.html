@@ -9,9 +9,6 @@
       <option value="TRANSPORT">
         {{ "action.type-enum.TRANSPORT" | translate }}
       </option>
-      <option value="SYSTEM">
-        {{ "action.type-enum.SYSTEM" | translate }}
-      </option>
       <option value="MIDI">{{ "action.type-enum.MIDI" | translate }}</option>
       <option value="LIGHTING">
         {{ "action.type-enum.LIGHTING" | translate }}
@@ -23,9 +20,6 @@
         {{ "action.type-enum.TEMPO" | translate }}
       </option>
       <option value="HTTP">{{ "action.type-enum.HTTP" | translate }}</option>
-      <option value="RASPBERRY_GPIO">
-        {{ "action.type-enum.RASPBERRY_GPIO" | translate }}
-      </option>
       <option value="NULL">{{ "action.type-enum.NULL" | translate }}</option>
     </select>
   </div>
@@ -36,11 +30,6 @@
   <app-action-transport
     [action]="action"
   ></app-action-transport>
-}
-@if (action.type == 'SYSTEM') {
-  <app-action-system
-    [action]="action"
-  ></app-action-system>
 }
 @if (action.type == 'MIDI') {
   <app-action-midi
@@ -66,11 +55,6 @@
   <app-action-http
     [action]="action"
   ></app-action-http>
-}
-@if (action.type == 'RASPBERRY_GPIO') {
-  <app-action-raspberry-gpio
-    [action]="action"
-  ></app-action-raspberry-gpio>
 }
 @if (action.type == 'NULL') {
   <app-action-null

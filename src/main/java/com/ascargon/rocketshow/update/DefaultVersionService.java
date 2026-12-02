@@ -3,58 +3,47 @@ package com.ascargon.rocketshow.update;
 import com.ascargon.rocketshow.RocketShowApplication;
 import jakarta.xml.bind.JAXBContext;
 import jakarta.xml.bind.Unmarshaller;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.boot.info.BuildProperties;
 import org.springframework.boot.system.ApplicationHome;
 import org.springframework.stereotype.Service;
 
 import java.io.File;
-import java.io.InputStream;
-import java.net.URL;
+import java.util.Date;
 
 @Service
 public class DefaultVersionService implements VersionService {
 
-    private final static Logger logger = LoggerFactory.getLogger(DefaultVersionService.class);
-
-    private final static String UPDATE_URL = "https://www.rocketshow.net/update/";
-    private final static String UPDATE_URL_TEST_SUFFIX = "test/";
-
     private final static String VERSION_FILE = "version.xml";
+
+    private final ObjectProvider<BuildProperties> buildProperties;
+
+    public DefaultVersionService(ObjectProvider<BuildProperties> buildProperties) {
+        this.buildProperties = buildProperties;
+    }
 
     @Override
     public VersionInfo getCurrentVersionInfo() throws Exception {
-        File file = new File(new ApplicationHome(RocketShowApplication.class).getDir() + File.separator + VERSION_FILE);
+        // A version file next to the jar, if there is one. Otherwise the version the jar was built with.
+        File file = new File(new ApplicationHome(RocketShowApplication.class).getDir(), VERSION_FILE);
 
-        if (!file.exists()) {
-            logger.warn("No version file available at " + file);
-            return new VersionInfo(); // return empty object if file does not exist
+        if (file.exists()) {
+            Unmarshaller jaxbUnmarshaller = JAXBContext.newInstance(VersionInfo.class).createUnmarshaller();
+            return (VersionInfo) jaxbUnmarshaller.unmarshal(file);
         }
 
-        JAXBContext jaxbContext = JAXBContext.newInstance(VersionInfo.class);
-        Unmarshaller jaxbUnmarshaller = jaxbContext.createUnmarshaller();
+        VersionInfo versionInfo = new VersionInfo();
+        BuildProperties properties = buildProperties.getIfAvailable();
 
-        return (VersionInfo) jaxbUnmarshaller.unmarshal(file);
-    }
+        if (properties != null) {
+            versionInfo.setVersion(properties.getVersion());
 
-    @Override
-    public String getRemoteBaseUrl(boolean testBranch) {
-        String url = UPDATE_URL;
-        if (testBranch) {
-            url += UPDATE_URL_TEST_SUFFIX;
+            if (properties.getTime() != null) {
+                versionInfo.setDate(Date.from(properties.getTime()));
+            }
         }
-        return url;
-    }
 
-    @Override
-    public VersionInfo getRemoteVersionInfo(boolean testBranch) throws Exception {
-        URL url = new URL(getRemoteBaseUrl(testBranch) + VERSION_FILE);
-        InputStream inputStream = url.openStream();
-
-        JAXBContext jaxbContext = JAXBContext.newInstance(VersionInfo.class);
-
-        Unmarshaller jaxbUnmarshaller = jaxbContext.createUnmarshaller();
-        return (VersionInfo) jaxbUnmarshaller.unmarshal(inputStream);
+        return versionInfo;
     }
 
 }

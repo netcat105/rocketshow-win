@@ -1,4 +1,3 @@
-import { ActionTriggerRaspberryGpio } from "./action-trigger-raspberry-gpio";
 import { Instrument } from "./instrument";
 import { MidiRouting } from "./midi-routing";
 import { AudioBus } from "./audio-bus";
@@ -36,8 +35,6 @@ export class Settings {
   remoteMidiRoutingList: MidiRouting[];
   actionTriggerMidiList: ActionTriggerMidi[] = [];
   midiMapping: MidiMapping;
-  actionTriggerRaspberryGpioList: ActionTriggerRaspberryGpio[];
-  raspberryGpioOutputPinBcmList: number[];
   lightingSendDelayMillis: number;
   lightingOlaPluginList: OlaPlugin[] = [];
   lightingUniverseList: LightingUniverse[] = [];
@@ -56,27 +53,11 @@ export class Settings {
   alsaPeriodTime: number;
   audioBusList: AudioBus[];
   videoForceModesetting: boolean;
-  lanStaticIpEnable: boolean;
-  lanIpAddress: string;
-  lanSubnetMask: string;
-  lanGateway: string;
-  lanDns1: string;
-  lanDns2: string;
-  wlanApEnable: boolean;
-  wlanApSsid: string;
-  wlanApPassphrase: string;
-  wlanApSsidHide: boolean;
-  wlanApHwMode: string;
-  wlanApChannel: number;
-  wlanApCountryCode: string;
-  enableRaspberryGpio: boolean;
   instrumentList: Instrument[] = [];
   enableMonitor: boolean;
   designerFrequencyHertz: number;
   designerLivePreview: boolean;
-  updateTestBranch: boolean;
   apiKeyList: ApiKey[] = [];
-  tlsEnable: boolean = false;
 
   constructor(data?: any) {
     if (!data) {
@@ -141,24 +122,6 @@ export class Settings {
       this.midiMapping = new MidiMapping(data.midiMapping);
     }
 
-    if (data.actionTriggerRaspberryGpioList) {
-      this.actionTriggerRaspberryGpioList = [];
-
-      for (let actionTriggerRaspberryGpio of data.actionTriggerRaspberryGpioList) {
-        this.actionTriggerRaspberryGpioList.push(
-          new ActionTriggerRaspberryGpio(actionTriggerRaspberryGpio)
-        );
-      }
-    }
-
-    if (data.raspberryGpioOutputPinBcmList) {
-      this.raspberryGpioOutputPinBcmList = [];
-
-      for (let raspberryGpioOutputPinBcm of data.raspberryGpioOutputPinBcmList) {
-        this.raspberryGpioOutputPinBcmList.push(raspberryGpioOutputPinBcm);
-      }
-    }
-
     this.lightingSendDelayMillis = data.lightingSendDelayMillis;
 
     if (data.lightingOlaPluginList) {
@@ -212,20 +175,6 @@ export class Settings {
     }
 
     this.videoForceModesetting = data.videoForceModesetting;
-    this.lanStaticIpEnable = data.lanStaticIpEnable;
-    this.lanIpAddress = data.lanIpAddress;
-    this.lanSubnetMask = data.lanSubnetMask;
-    this.lanGateway = data.lanGateway;
-    this.lanDns1 = data.lanDns1;
-    this.lanDns2 = data.lanDns2;
-    this.wlanApEnable = data.wlanApEnable;
-    this.wlanApSsid = data.wlanApSsid;
-    this.wlanApPassphrase = data.wlanApPassphrase;
-    this.wlanApSsidHide = data.wlanApSsidHide;
-    this.wlanApHwMode = data.wlanApHwMode;
-    this.wlanApChannel = data.wlanApChannel;
-    this.wlanApCountryCode = data.wlanApCountryCode;
-    this.enableRaspberryGpio = data.enableRaspberryGpio;
 
     if (data.instrumentList) {
       this.instrumentList = [];
@@ -238,7 +187,6 @@ export class Settings {
     this.enableMonitor = data.enableMonitor;
     this.designerFrequencyHertz = data.designerFrequencyHertz;
     this.designerLivePreview = data.designerLivePreview;
-    this.updateTestBranch = data.updateTestBranch;
 
     if (data.apiKeyList) {
       this.apiKeyList = [];
@@ -248,7 +196,6 @@ export class Settings {
       }
     }
 
-    this.tlsEnable = data.tlsEnable;
   }
 
   public static createActionTriggerMidi(

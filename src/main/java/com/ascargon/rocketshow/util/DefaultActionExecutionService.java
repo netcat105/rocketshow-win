@@ -13,8 +13,6 @@ import com.ascargon.rocketshow.midi.MidiRouter;
 import com.ascargon.rocketshow.midi.MidiRouterFactory;
 import com.ascargon.rocketshow.midi.MidiSource;
 import com.ascargon.rocketshow.play.PlayerService;
-import com.ascargon.rocketshow.raspberry.ActionRaspberryGpio;
-import com.ascargon.rocketshow.raspberry.RaspberryGpioOutService;
 import com.ascargon.rocketshow.settings.Settings;
 import com.ascargon.rocketshow.settings.SettingsService;
 import org.apache.http.HttpResponse;
@@ -40,10 +38,8 @@ public class DefaultActionExecutionService implements ActionExecutionService {
 
     private final PlayerService playerService;
     private final SettingsService settingsService;
-    private final RebootService rebootService;
     private final LightingService lightingService;
     private final MidiRouter midiRouter;
-    private final RaspberryGpioOutService raspberryGpioOutService;
     private final ScenePlayerService scenePlayerService;
     private final TempoService tempoService;
 
@@ -66,12 +62,10 @@ public class DefaultActionExecutionService implements ActionExecutionService {
 
     // Lazy load the playerService to avoid a circular dependency, because the playerService can execute actions and
     // is called by this service for transport actions.
-    public DefaultActionExecutionService(@Lazy PlayerService playerService, SettingsService settingsService, RebootService rebootService, LightingService lightingService, MidiRouterFactory midiRouterFactory, RaspberryGpioOutService raspberryGpioOutService, ScenePlayerService scenePlayerService, @Lazy TempoService tempoService) {
+    public DefaultActionExecutionService(@Lazy PlayerService playerService, SettingsService settingsService, LightingService lightingService, MidiRouterFactory midiRouterFactory, ScenePlayerService scenePlayerService, @Lazy TempoService tempoService) {
         this.playerService = playerService;
         this.settingsService = settingsService;
-        this.rebootService = rebootService;
         this.lightingService = lightingService;
-        this.raspberryGpioOutService = raspberryGpioOutService;
         this.scenePlayerService = scenePlayerService;
         this.tempoService = tempoService;
 
@@ -165,7 +159,6 @@ public class DefaultActionExecutionService implements ActionExecutionService {
             case MIDI ->
                     midiRouter.sendSignal(((ActionMidi) action).getMidiSignal().getShortMessage(), MidiSource.ACTION);
             case LIGHTING -> lightingService.executeAction((ActionLighting) action);
-            case RASPBERRY_GPIO -> raspberryGpioOutService.executeAction((ActionRaspberryGpio) action);
             case SCENE -> {
                 ActionScene actionScene = (ActionScene) action;
                 switch (actionScene.getSceneActionType()) {
@@ -193,12 +186,6 @@ public class DefaultActionExecutionService implements ActionExecutionService {
                     case FASTER -> tempoService.nudge(1);
                     case SLOWER -> tempoService.nudge(-1);
                     case PROJECT -> tempoService.setBeatsPerMinute(null);
-                }
-            }
-            case SYSTEM -> {
-                ActionSystem actionSystem = (ActionSystem) action;
-                switch (actionSystem.getSystemActionType()) {
-                    case REBOOT -> rebootService.reboot();
                 }
             }
             case HTTP -> {

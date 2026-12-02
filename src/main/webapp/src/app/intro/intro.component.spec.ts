@@ -1,33 +1,31 @@
 import { IntroComponent } from "./intro.component";
 
 /**
- * The password of the wireless access point in the setup: hostapd only protects the access point with 8 to 63
- * characters, a shorter one leaves it open.
+ * The admin password in the setup: both entries have to match before the setup finishes.
  */
-describe("Setup of the access point", () => {
+describe("Setup of the admin password", () => {
   // The rules only, without the dependencies of the component
-  function setup(wifiApEnabled: boolean, sameAsAdmin: boolean, adminPassword: string, wifiApPassword?: string): IntroComponent {
+  function setup(password1: string, password2: string): IntroComponent {
     const intro = Object.create(IntroComponent.prototype) as IntroComponent;
-    intro.wifiApEnabled = wifiApEnabled;
-    intro.wifiApPasswordSame = sameAsAdmin;
-    intro.adminPassword1 = adminPassword;
-    intro.wifiApPassword1 = wifiApPassword;
+    intro.adminPassword1 = password1;
+    intro.adminPassword2 = password2;
+    intro.passwordsDontMatch = false;
     return intro;
   }
 
-  it("refuses the admin password of 6 characters for the access point", () => {
-    expect(setup(true, true, "123456").wifiApPasswordTooShort()).toBeTrue();
-    expect(setup(true, true, "12345678").wifiApPasswordTooShort()).toBeFalse();
+  it("refuses two different passwords", () => {
+    const intro = setup("secret-1", "secret-2");
+
+    intro.validatePassword();
+
+    expect(intro.passwordsDontMatch).toBeTrue();
   });
 
-  it("refuses an own password of the access point shorter than 8 or longer than 63 characters", () => {
-    expect(setup(true, false, "admin-password", "short12").wifiApPasswordTooShort()).toBeTrue();
-    expect(setup(true, false, "admin-password", "x".repeat(64)).wifiApPasswordTooShort()).toBeTrue();
-    expect(setup(true, false, "admin-password", "").wifiApPasswordTooShort()).toBeTrue();
-    expect(setup(true, false, "admin-password", "long-enough").wifiApPasswordTooShort()).toBeFalse();
-  });
+  it("accepts the same password twice", () => {
+    const intro = setup("secret", "secret");
 
-  it("needs no password without access point", () => {
-    expect(setup(false, false, "123456", "").wifiApPasswordTooShort()).toBeFalse();
+    intro.validatePassword();
+
+    expect(intro.passwordsDontMatch).toBeFalse();
   });
 });

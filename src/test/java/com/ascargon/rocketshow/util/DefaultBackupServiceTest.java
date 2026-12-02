@@ -54,8 +54,8 @@ class DefaultBackupServiceTest {
     @TempDir
     Path basePath;
 
-    private final RebootService rebootService = mock(RebootService.class);
-    private final CountDownLatch rebooted = new CountDownLatch(1);
+    private final AppRestartService appRestartService = mock(AppRestartService.class);
+    private final CountDownLatch restarted = new CountDownLatch(1);
 
     private DefaultBackupService backupService;
 
@@ -68,11 +68,11 @@ class DefaultBackupServiceTest {
         when(settingsService.getSettings()).thenReturn(settings);
 
         doAnswer(invocation -> {
-            rebooted.countDown();
+            restarted.countDown();
             return null;
-        }).when(rebootService).reboot();
+        }).when(appRestartService).restart();
 
-        backupService = new DefaultBackupService(settingsService, rebootService);
+        backupService = new DefaultBackupService(settingsService, appRestartService);
     }
 
     private void write(String path, String content) throws Exception {
@@ -122,7 +122,7 @@ class DefaultBackupServiceTest {
         upload(backup);
         backupService.restoreFinish();
 
-        assertTrue(rebooted.await(30, TimeUnit.SECONDS));
+        assertTrue(restarted.await(30, TimeUnit.SECONDS));
         assertEquals("<settings>original</settings>", read("settings.xml"));
         assertEquals("<composition/>", read("compositions/Song.xml"));
         assertFalse(Files.exists(basePath.resolve("compositions/New.xml")));
@@ -155,7 +155,7 @@ class DefaultBackupServiceTest {
         upload(backup);
         backupService.restoreFinish();
 
-        assertTrue(rebooted.await(30, TimeUnit.SECONDS));
+        assertTrue(restarted.await(30, TimeUnit.SECONDS));
         assertEquals("{\"token\": \"token-of-another-device\"}", read(DefaultAccountService.FILE_NAME));
         assertEquals("id-of-another-device", read(DefaultDeviceIdentifierService.FILE_NAME));
     }
@@ -184,7 +184,7 @@ class DefaultBackupServiceTest {
         upload(backup);
         backupService.restoreFinish();
 
-        assertTrue(rebooted.await(30, TimeUnit.SECONDS));
+        assertTrue(restarted.await(30, TimeUnit.SECONDS));
         assertEquals("<composition>long</composition>", read(longName));
         if (unicode) {
             assertEquals("<composition>unicode</composition>", read(unicodeName));
@@ -224,7 +224,7 @@ class DefaultBackupServiceTest {
         upload(backup);
         backupService.restoreFinish();
 
-        assertTrue(rebooted.await(30, TimeUnit.SECONDS));
+        assertTrue(restarted.await(30, TimeUnit.SECONDS));
         assertEquals(unchanged, fileKey("media/video/unchanged.mp4"));
         assertNotEquals(changed, fileKey("media/video/changed.mp4"));
 
@@ -257,7 +257,7 @@ class DefaultBackupServiceTest {
             upload(backup.toByteArray());
             backupService.restoreFinish();
         });
-        verify(rebootService, never()).reboot();
+        verify(appRestartService, never()).restart();
         assertFalse(Files.exists(basePath.resolveSibling(outside)));
         assertEquals("<composition/>", read("compositions/Song.xml"));
         assertFalse(Files.exists(basePath.resolve(".restore")));
@@ -275,7 +275,7 @@ class DefaultBackupServiceTest {
         upload(backup);
         backupService.restoreFinish();
 
-        assertTrue(rebooted.await(30, TimeUnit.SECONDS));
+        assertTrue(restarted.await(30, TimeUnit.SECONDS));
         assertEquals("<settings>original</settings>", read("settings.xml"));
         assertEquals("<composition/>", read("compositions/Song.xml"));
     }
@@ -306,7 +306,7 @@ class DefaultBackupServiceTest {
             upload(Arrays.copyOf(backup, backup.length / 2));
             backupService.restoreFinish();
         });
-        verify(rebootService, never()).reboot();
+        verify(appRestartService, never()).restart();
         assertEquals("<settings>original</settings>", read("settings.xml"));
         assertEquals("<composition/>", read("compositions/Song.xml"));
     }
@@ -319,7 +319,7 @@ class DefaultBackupServiceTest {
             upload("this is not a backup".getBytes(StandardCharsets.UTF_8));
             backupService.restoreFinish();
         });
-        verify(rebootService, never()).reboot();
+        verify(appRestartService, never()).restart();
         assertEquals("<settings>original</settings>", read("settings.xml"));
         assertEquals("<composition/>", read("compositions/Song.xml"));
     }
@@ -339,7 +339,7 @@ class DefaultBackupServiceTest {
         }
 
         backupService.restoreFinish();
-        assertTrue(rebooted.await(30, TimeUnit.SECONDS));
+        assertTrue(restarted.await(30, TimeUnit.SECONDS));
         assertEquals("<settings>original</settings>", read("settings.xml"));
     }
 
@@ -355,7 +355,7 @@ class DefaultBackupServiceTest {
         upload(backup);
         backupService.restoreFinish();
 
-        assertTrue(rebooted.await(30, TimeUnit.SECONDS));
+        assertTrue(restarted.await(30, TimeUnit.SECONDS));
         assertEquals("<settings>original</settings>", read("settings.xml"));
     }
 

@@ -12,8 +12,6 @@ import com.ascargon.rocketshow.update.VersionInfo;
 import com.ascargon.rocketshow.update.VersionService;
 import com.ascargon.rocketshow.util.BuildInfo;
 import com.ascargon.rocketshow.util.BuildInfoService;
-import com.ascargon.rocketshow.util.DeviceInformation;
-import com.ascargon.rocketshow.util.DeviceInformationService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -38,7 +36,6 @@ class DefaultDeviceRegistrationServiceTest {
     Path directory;
 
     private Settings settings;
-    private DeviceInformationService deviceInformationService;
     private AccountService accountService;
     private VersionService versionService;
     private BuildInfoService buildInfoService;
@@ -50,16 +47,12 @@ class DefaultDeviceRegistrationServiceTest {
     void setUp() throws Exception {
         settings = new Settings();
         settings.setLanguage("de");
-        settings.setDeviceName("Spark of the band");
-        settings.setUpdateTestBranch(false);
+        settings.setDeviceName("Laptop of the band");
         SettingsService settingsService = mock(SettingsService.class);
         when(settingsService.getSettings()).thenReturn(settings);
 
         DeviceIdentifierService deviceIdentifierService = mock(DeviceIdentifierService.class);
         when(deviceIdentifierService.getIdentifier()).thenReturn("hashed-identifier");
-
-        deviceInformationService = mock(DeviceInformationService.class);
-        when(deviceInformationService.getDeviceInformation()).thenReturn(new DeviceInformation());
 
         accountService = mock(AccountService.class);
         when(accountService.getStatus()).thenReturn(new AccountStatus(false, null));
@@ -86,12 +79,7 @@ class DefaultDeviceRegistrationServiceTest {
         ));
 
         registrationService = new DefaultDeviceRegistrationService(settingsService, deviceIdentifierService, accountService,
-                deviceInformationService, versionService, buildInfoService, compositionService, designerService);
-
-        // Like a Raspberry Pi
-        registrationService.piModelFile = Files.writeString(directory.resolve("model"), "Raspberry Pi 4 Model B Rev 1.4\0");
-        registrationService.osReleaseFile = Files.writeString(directory.resolve("os-release"),
-                "PRETTY_NAME=\"Debian GNU/Linux 12 (bookworm)\"\nNAME=\"Debian GNU/Linux\"\nID=debian\n");
+                versionService, buildInfoService, compositionService, designerService);
     }
 
     private static Project project(String... profileUuids) {
@@ -117,12 +105,10 @@ class DefaultDeviceRegistrationServiceTest {
         assertEquals("community", device.get("edition").asString());
         assertFalse(device.has("model"));
         assertFalse(device.has("sku"));
-        assertEquals("Raspberry Pi 4 Model B Rev 1.4", device.get("piModel").asString());
         assertEquals(System.getProperty("os.arch"), device.get("architecture").asString());
-        assertEquals("Debian GNU/Linux 12 (bookworm)", device.get("os").asString());
+        assertEquals(System.getProperty("os.name") + " " + System.getProperty("os.version"), device.get("os").asString());
         assertEquals("3.2.0", device.get("version").asString());
         assertEquals("20261113120000", device.get("build").asString());
-        assertEquals("stable", device.get("updateBranch").asString());
         assertEquals("de", device.get("language").asString());
         assertEquals(3, device.get("compositions").asInt());
         assertEquals(1, device.get("sets").asInt());
@@ -139,53 +125,22 @@ class DefaultDeviceRegistrationServiceTest {
     }
 
     @Test
-    void tellsTheHardwareOfASpark() throws Exception {
-        DeviceInformation spark = new DeviceInformation();
-        spark.setAvailable(true);
-        spark.setSerial("RS-SPARK-00042");
-        spark.setModel("Spark");
-        spark.setSku("RS-SPARK-1");
-        spark.setHardwareRevision("B");
-        when(deviceInformationService.getDeviceInformation()).thenReturn(spark);
-
-        JsonNode device = registrationService.getRegistration();
-
-        assertEquals("spark", device.get("edition").asString());
-        assertEquals("Spark", device.get("model").asString());
-        assertEquals("RS-SPARK-1", device.get("sku").asString());
-        assertEquals("B", device.get("hardwareRevision").asString());
-
-        // Never the serial itself
-        assertFalse(device.toString().contains("RS-SPARK-00042"));
-    }
-
-    @Test
     void tellsTheNameOfTheDeviceWhileLinked() throws Exception {
         when(accountService.getStatus()).thenReturn(new AccountStatus(true, "band@example.com"));
 
-        assertEquals("Spark of the band", registrationService.getRegistration().get("name").asString());
+        assertEquals("Laptop of the band", registrationService.getRegistration().get("name").asString());
     }
 
     @Test
-    void tellsTheTestBranch() throws Exception {
-        settings.setUpdateTestBranch(true);
-
-        assertEquals("test", registrationService.getRegistration().get("updateBranch").asString());
-    }
-
-    @Test
-    void registersWithoutVersionOrRaspberryPi() throws Exception {
+    void registersWithoutVersion() throws Exception {
         // E.g. started from the IDE on a laptop
         when(versionService.getCurrentVersionInfo()).thenReturn(new VersionInfo());
         when(buildInfoService.getBuildInfo()).thenReturn(new BuildInfo());
-        registrationService.piModelFile = directory.resolve("missing");
-        registrationService.osReleaseFile = directory.resolve("missing");
 
         JsonNode device = registrationService.getRegistration();
 
         assertFalse(device.has("version"));
         assertFalse(device.has("build"));
-        assertFalse(device.has("piModel"));
         assertEquals(System.getProperty("os.name") + " " + System.getProperty("os.version"), device.get("os").asString());
     }
 

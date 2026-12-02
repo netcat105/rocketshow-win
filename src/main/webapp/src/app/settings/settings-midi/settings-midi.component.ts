@@ -8,8 +8,6 @@ import { map } from "rxjs/operators";
 import { Subscription } from "rxjs";
 import { ActionTriggerMidi } from "../../models/action-trigger-midi";
 import { ActionTriggerMidiNoteOn } from "../../models/action-trigger-midi-note-on";
-import { DeviceInformationService } from "../../services/device-information.service";
-import { DeviceInformation } from "../../models/device-information";
 
 @Component({
   selector: "app-settings-midi",
@@ -23,7 +21,6 @@ export class SettingsMidiComponent implements OnInit, OnDestroy {
   selectUndefinedOptionValue: any;
 
   settings: Settings;
-  deviceInformation: DeviceInformation;
 
   midiInDevices: MidiDevice[];
   midiOutDevices: MidiDevice[];
@@ -36,7 +33,6 @@ export class SettingsMidiComponent implements OnInit, OnDestroy {
 
   constructor(
     private settingsService: SettingsService,
-    private deviceInformationService: DeviceInformationService,
     private compositionService: CompositionService
   ) {
     this.compositionService
@@ -44,10 +40,6 @@ export class SettingsMidiComponent implements OnInit, OnDestroy {
       .subscribe((compositions: Composition[]) => {
         this.compositions = compositions;
       });
-
-    this.deviceInformationService.getDeviceInformation().subscribe((deviceInformation) => {
-      this.deviceInformation = deviceInformation;
-    });
 
     for (let i = 0; i < 16; i++) {
       this.midiChannelList.push(i);

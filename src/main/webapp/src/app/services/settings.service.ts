@@ -1,5 +1,4 @@
 import { HttpClient } from "@angular/common/http";
-import { LanInfo } from "./../models/lan-info";
 import { AudioBus } from "./../models/audio-bus";
 import { TranslateService } from "@ngx-translate/core";
 import { AudioDevice } from "./../models/audio-device";
@@ -11,7 +10,6 @@ import { Injectable } from "@angular/core";
 import { Language } from "../models/language";
 import { OlaPlugin } from "../models/ola-plugin";
 import { OlaPort } from "../models/ola-port";
-import { RaspberryPiPin } from "../models/raspberry-pi-pin";
 import { LightingUniverse } from "../models/lighting-universe";
 import { UuidService } from "./uuid.service";
 
@@ -26,7 +24,6 @@ export class SettingsService {
 
   observable: Observable<Settings>;
 
-  raspberryPiPinIdList: RaspberryPiPin[] = [];
 
   constructor(
     private http: HttpClient,
@@ -69,31 +66,6 @@ export class SettingsService {
     language.key = "zh";
     language.name = "中文";
     this.languages.push(language);
-
-    this.raspberryPiPinIdList.push(new RaspberryPiPin(4));
-    this.raspberryPiPinIdList.push(new RaspberryPiPin(5));
-    this.raspberryPiPinIdList.push(new RaspberryPiPin(6));
-    this.raspberryPiPinIdList.push(new RaspberryPiPin(7));
-    this.raspberryPiPinIdList.push(new RaspberryPiPin(8));
-    this.raspberryPiPinIdList.push(new RaspberryPiPin(9));
-    this.raspberryPiPinIdList.push(new RaspberryPiPin(10));
-    this.raspberryPiPinIdList.push(new RaspberryPiPin(11));
-    this.raspberryPiPinIdList.push(new RaspberryPiPin(12));
-    this.raspberryPiPinIdList.push(new RaspberryPiPin(13));
-    this.raspberryPiPinIdList.push(new RaspberryPiPin(14));
-    this.raspberryPiPinIdList.push(new RaspberryPiPin(15));
-    this.raspberryPiPinIdList.push(new RaspberryPiPin(16));
-    this.raspberryPiPinIdList.push(new RaspberryPiPin(17));
-    this.raspberryPiPinIdList.push(new RaspberryPiPin(18));
-    this.raspberryPiPinIdList.push(new RaspberryPiPin(19));
-    this.raspberryPiPinIdList.push(new RaspberryPiPin(20));
-    this.raspberryPiPinIdList.push(new RaspberryPiPin(21));
-    this.raspberryPiPinIdList.push(new RaspberryPiPin(22));
-    this.raspberryPiPinIdList.push(new RaspberryPiPin(23));
-    this.raspberryPiPinIdList.push(new RaspberryPiPin(24));
-    this.raspberryPiPinIdList.push(new RaspberryPiPin(25));
-    this.raspberryPiPinIdList.push(new RaspberryPiPin(26));
-    this.raspberryPiPinIdList.push(new RaspberryPiPin(27));
   }
 
   getSettings(clearCache: boolean = false): Observable<Settings> {
@@ -225,10 +197,6 @@ export class SettingsService {
         return olaPortList;
       })
     );
-  }
-
-  getLanInfo(): Observable<LanInfo> {
-    return this.http.get<LanInfo>("system/lan-info");
   }
 
   getMaxAudioChannels(): Observable<number> {

@@ -1,20 +1,14 @@
 import { HttpClient } from "@angular/common/http";
-import { UpdateDialogComponent } from "../update-dialog/update-dialog.component";
 import { BsModalService } from "ngx-bootstrap/modal";
 import { UpdateService } from "./../../services/update.service";
-import { WarningDialogService } from "./../../services/warning-dialog.service";
 import { Settings } from "./../../models/settings";
 import { Component, OnInit, OnDestroy } from "@angular/core";
 import { SettingsService } from "../../services/settings.service";
 import { CompositionService } from "../../services/composition.service";
 import { Composition } from "../../models/composition";
 import { Version } from "../../models/version";
-import { catchError, finalize, map, switchMap } from "rxjs/operators";
-import { OperatingSystemInformation } from "../../models/operating-system-information";
-import { OperatingSystemInformationService } from "../../services/operating-system-information.service";
-import { DeviceInformation } from "../../models/device-information";
-import { DeviceInformationService } from "../../services/device-information.service";
-import { EMPTY, forkJoin, Subscription } from "rxjs";
+import { catchError, finalize, map } from "rxjs/operators";
+import { Subscription } from "rxjs";
 import { BackupRestoreDialogComponent } from "../backup-restore-dialog/backup-restore-dialog.component";
 import { saveAs } from "file-saver/FileSaver";
 import { WaitDialogService } from "../../services/wait-dialog.service";
@@ -34,35 +28,16 @@ export class SettingsSystemComponent implements OnInit, OnDestroy {
   settings: Settings;
   compositions: Composition[];
   currentVersion: Version;
-  availableUpdateVersion: Version;
-  showAvailableUpdateMessage: boolean = false;
-  operatingSystemInformation: OperatingSystemInformation;
-  deviceInformation: DeviceInformation;
 
   constructor(
     public settingsService: SettingsService,
-    private warningDialogService: WarningDialogService,
     private http: HttpClient,
     private compositionService: CompositionService,
     private updateService: UpdateService,
     private modalService: BsModalService,
-    private operatingSystemInformationService: OperatingSystemInformationService,
-    private deviceInformationService: DeviceInformationService,
     private waitDialogService: WaitDialogService,
     private toastGeneralErrorService: ToastGeneralErrorService,
   ) {
-    this.operatingSystemInformationService
-      .getOperatingSystemInformation()
-      .subscribe((operatingSystemInformation) => {
-        this.operatingSystemInformation = operatingSystemInformation;
-      });
-
-    this.deviceInformationService.getDeviceInformation().subscribe((deviceInformation) => {
-      this.deviceInformation = deviceInformation;
-      if (deviceInformation?.available) {
-        this.checkForAvailableUpdate();
-      }
-    });
   }
 
   private loadSettings() {
@@ -103,63 +78,6 @@ export class SettingsSystemComponent implements OnInit, OnDestroy {
     this.settings.language = language;
   }
 
-  reboot() {
-    this.warningDialogService
-      .show("settings.warning-reboot")
-      .pipe(
-        map((result) => {
-          if (result) {
-            this.http.post("system/reboot", undefined).subscribe();
-          }
-        })
-      )
-      .subscribe();
-  }
-
-  shutdown() {
-    this.warningDialogService
-      .show("settings.warning-shutdown")
-      .pipe(
-        map((result) => {
-          if (result) {
-            this.http.post("system/shutdown", undefined).subscribe();
-          }
-        })
-      )
-      .subscribe();
-  }
-
-  checkVersion() {
-    this.openUpdateDialog();
-  }
-
-  dismissAvailableUpdateMessage() {
-    this.showAvailableUpdateMessage = false;
-  }
-
-  private openUpdateDialog() {
-    this.modalService.show(UpdateDialogComponent, {
-      keyboard: false,
-      ignoreBackdropClick: true,
-      class: "",
-    });
-  }
-
-  private checkForAvailableUpdate() {
-    this.settingsService.getSettings().pipe(
-      switchMap(() => forkJoin({
-        currentVersion: this.updateService.getCurrentVersion(),
-        remoteVersion: this.updateService.getRemoteVersion(),
-      })),
-      catchError(() => EMPTY)
-    ).subscribe(({ currentVersion, remoteVersion }) => {
-      if (this.updateService.isVersionNewer(remoteVersion, currentVersion)) {
-        this.availableUpdateVersion = remoteVersion;
-        this.showAvailableUpdateMessage = true;
-      }
-    });
-  }
-
   private getCurrentDateString(): string {
     const today: Date = new Date();
     const year: number = today.getFullYear();
@@ -191,7 +109,7 @@ export class SettingsSystemComponent implements OnInit, OnDestroy {
   }
 
   backupRestore() {
-    let restoreDialog = this.modalService.show(BackupRestoreDialogComponent, {
+    this.modalService.show(BackupRestoreDialogComponent, {
       keyboard: false,
       ignoreBackdropClick: true,
       class: "",

@@ -59,7 +59,7 @@ describe("AuthService", () => {
   it("remembers the password of the setup", () => {
     const service = start(notSetUp);
 
-    service.setup("en", "Rocket Show", "secret", false, "", false).subscribe();
+    service.setup("en", "Rocket Show", "secret").subscribe();
     http.expectOne("auth/setup").flush(loggedIn);
 
     expect(localStorage.getItem(passwordKey)).toBe("secret");

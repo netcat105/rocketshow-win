@@ -419,38 +419,11 @@ public class CompositionPipelineBuilder {
         return matrix;
     }
 
-    // The sink videos play on, for the self-test: playbin picks it on the Raspberry Pi 3
-    public Element createVideoSink() {
-        if (isRaspberry3()) {
-            return ElementFactory.make("autovideosink", "autovideosink");
-        }
-        return getGstVideoSink();
-    }
-
-    private boolean isRaspberry3() {
-        OperatingSystemInformation operatingSystemInformation = operatingSystemInformationService.getOperatingSystemInformation();
-        return OperatingSystemInformation.Type.LINUX.equals(operatingSystemInformation.getType())
-                && OperatingSystemInformation.SubType.RASPBERRYOS.equals(operatingSystemInformation.getSubType())
-                && OperatingSystemInformation.RaspberryVersion.MODEL_3.equals(operatingSystemInformation.getRaspberryVersion());
-    }
-
-    private void addVideoToPipelineRaspberry3(VideoCompositionFile videoCompositionFile, Pipeline target, int index) {
-        PlayBin playBin = (PlayBin) ElementFactory.make("playbin", "playbin" + index);
-        playBin.set("uri", "file://" + settingsService.getSettings().getBasePath() + settingsService.getSettings().getMediaPath() + File.separator + settingsService.getSettings().getVideoPath() + File.separator + videoCompositionFile.getName());
-        target.add(playBin);
-    }
-
     private void addVideoToPipeline(VideoCompositionFile videoCompositionFile, Pipeline target, int index, CompositionPipeline ctx) {
         logger.debug("Add video file to pipeline");
 
         // Does not work on OS X
         // See http://gstreamer-devel.966125.n4.nabble.com/OpenGL-renderer-window-td4686092.html
-
-        // add video for raspberry pi 3, if necessary
-        if (isRaspberry3()) {
-            addVideoToPipelineRaspberry3(videoCompositionFile, target, index);
-            return;
-        }
 
         URIDecodeBin videoSource = (URIDecodeBin) ElementFactory.make("uridecodebin", "videouridecodebin" + index);
         videoSource.set("uri", "file://" + settingsService.getSettings().getBasePath() + settingsService.getSettings().getMediaPath() + File.separator + settingsService.getSettings().getVideoPath() + File.separator + videoCompositionFile.getName());

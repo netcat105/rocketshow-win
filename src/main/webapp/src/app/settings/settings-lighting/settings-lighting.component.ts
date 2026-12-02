@@ -5,8 +5,6 @@ import { SettingsService } from "../../services/settings.service";
 import { Component, OnInit } from "@angular/core";
 import { finalize, map, switchMap } from "rxjs/operators";
 import { AuthService } from "../../services/auth.service";
-import { DeviceInformationService } from "../../services/device-information.service";
-import { DeviceInformation } from "../../models/device-information";
 import { OlaPort } from "../../models/ola-port";
 import { LightingUniverse } from "../../models/lighting-universe";
 
@@ -18,7 +16,6 @@ import { LightingUniverse } from "../../models/lighting-universe";
 })
 export class SettingsLightingComponent implements OnInit {
   settings: Settings;
-  deviceInformation: DeviceInformation;
   private allOlaPluginList: OlaPlugin[] = [];
   availableOlaPluginList: OlaPlugin[] = [];
   olaOutputPortList: OlaPort[] = [];
@@ -32,12 +29,8 @@ export class SettingsLightingComponent implements OnInit {
 
   constructor(
     private settingsService: SettingsService,
-    private deviceInformationService: DeviceInformationService,
-    private authService: AuthService,
+    private authService: AuthService
   ) {
-    this.deviceInformationService.getDeviceInformation().subscribe((deviceInformation) => {
-      this.deviceInformation = deviceInformation;
-    });
   }
 
   private loadSettings() {

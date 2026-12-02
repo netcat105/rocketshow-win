@@ -2,8 +2,6 @@ package com.ascargon.rocketshow.online;
 
 import com.ascargon.rocketshow.settings.Settings;
 import com.ascargon.rocketshow.settings.SettingsService;
-import com.ascargon.rocketshow.util.DeviceInformation;
-import com.ascargon.rocketshow.util.DeviceInformationService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -20,8 +18,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 /**
- * The identifier a device registers with: the serial of a Spark, else a random id kept in the base path, always
- * hashed.
+ * The identifier a device registers with: a random id kept in the base path, hashed.
  */
 class DefaultDeviceIdentifierServiceTest {
 
@@ -29,7 +26,6 @@ class DefaultDeviceIdentifierServiceTest {
     Path basePath;
 
     private SettingsService settingsService;
-    private DeviceInformationService deviceInformationService;
 
     @BeforeEach
     void setUp() {
@@ -37,25 +33,10 @@ class DefaultDeviceIdentifierServiceTest {
         settings.setBasePath(basePath + File.separator);
         settingsService = mock(SettingsService.class);
         when(settingsService.getSettings()).thenReturn(settings);
-
-        deviceInformationService = mock(DeviceInformationService.class);
-        when(deviceInformationService.getDeviceInformation()).thenReturn(new DeviceInformation());
     }
 
     private DefaultDeviceIdentifierService identifierService() {
-        return new DefaultDeviceIdentifierService(settingsService, deviceInformationService);
-    }
-
-    @Test
-    void hashesTheSerialOfASpark() throws Exception {
-        DeviceInformation spark = new DeviceInformation();
-        spark.setAvailable(true);
-        spark.setSerial("RS-SPARK-00042");
-        when(deviceInformationService.getDeviceInformation()).thenReturn(spark);
-
-        // sha256 of "rocketshow-device:RS-SPARK-00042", as the API of the online designer finds a Spark by its serial
-        assertEquals("c19ee1633ec46a63cdf405fccbdeadf72315979c7eb04d00ab9eff6f3e43cc6e", identifierService().getIdentifier());
-        assertFalse(Files.exists(basePath.resolve(DefaultDeviceIdentifierService.FILE_NAME)));
+        return new DefaultDeviceIdentifierService(settingsService);
     }
 
     @Test
@@ -82,19 +63,6 @@ class DefaultDeviceIdentifierServiceTest {
 
         // E.g. a community installation set up anew
         assertNotEquals(identifier, identifierService().getIdentifier());
-    }
-
-    @Test
-    void takesTheSerialOnceTheSparkIsProvisioned() throws Exception {
-        String beforeProvisioning = identifierService().getIdentifier();
-
-        DeviceInformation spark = new DeviceInformation();
-        spark.setAvailable(true);
-        spark.setSerial("RS-SPARK-00042");
-        when(deviceInformationService.getDeviceInformation()).thenReturn(spark);
-
-        assertNotEquals(beforeProvisioning, identifierService().getIdentifier());
-        assertEquals(DefaultDeviceIdentifierService.hash("RS-SPARK-00042"), identifierService().getIdentifier());
     }
 
 }

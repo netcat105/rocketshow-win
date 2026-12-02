@@ -11,11 +11,8 @@ import { Settings } from "./models/settings";
 import { Title } from "@angular/platform-browser";
 import { OperatingSystemInformationService } from "./services/operating-system-information.service";
 import { AuthService } from "./services/auth.service";
-import { DeviceInformationService } from "./services/device-information.service";
 import { ToastrService } from "ngx-toastr";
-import { UpdateService } from "./services/update.service";
 import { ScenesService } from "./services/scenes.service";
-import { UpdateState } from "./models/update-state";
 
 @Component({
   selector: "body",
@@ -26,9 +23,7 @@ import { UpdateState } from "./models/update-state";
 })
 export class AppComponent implements OnInit {
   isIntro: boolean = false;
-  isProvision: boolean = false;
   isPlay: boolean = false;
-  isUpdating: boolean = false;
   loaded: boolean = false;
   settings: Settings;
   mobileAppHost: boolean = false;
@@ -40,14 +35,12 @@ export class AppComponent implements OnInit {
     private compositionService: CompositionService,
     private sessionService: SessionService,
     private settingsService: SettingsService,
-    private deviceInformationService: DeviceInformationService,
     private titleService: Title,
     private leadSheetService: LeadSheetService,
     private operatingSystemInformationService: OperatingSystemInformationService,
     private route: ActivatedRoute,
     public authService: AuthService,
     private toastrService: ToastrService,
-    private updateService: UpdateService,
     public scenesService: ScenesService
   ) {
     translateService.setDefaultLang("en");
@@ -62,20 +55,6 @@ export class AppComponent implements OnInit {
   }
 
   ngOnInit() {
-    // If an update is currently in progress (e.g. the page was reloaded while
-    // updating), show the full-screen update status and block everything else
-    // until the update is done or failed. The update-state endpoint is public,
-    // so this also works while rebooting into a new slot without a session.
-    this.updateService.getUpdateState().subscribe((updateState: UpdateState) => {
-      if (
-        updateState.step === "UPDATING" ||
-        updateState.step === "REBOOTING" ||
-        updateState.step === "FALLING_BACK"
-      ) {
-        this.isUpdating = true;
-      }
-    });
-
     this.router.events.subscribe((e) => {
       if (e instanceof NavigationEnd) {
         const mobileAppHost =
@@ -110,7 +89,6 @@ export class AppComponent implements OnInit {
         });
 
         this.isIntro = false;
-        this.isProvision = false;
         this.isPlay = false;
 
         switch (e.url) {
@@ -120,12 +98,6 @@ export class AppComponent implements OnInit {
             } else {
               this.isIntro = true;
             }
-            break;
-          }
-          case "/provision": {
-            // The provisioning page is always accessible by URL (no security,
-            // no redirect), regardless of the setup or authentication state.
-            this.isProvision = true;
             break;
           }
           case "/play": {
@@ -145,17 +117,6 @@ export class AppComponent implements OnInit {
           this.loaded = true;
         }
         this.authService.state.subscribe((state) => {
-          // The provisioning page is always accessible by URL, regardless of
-          // the setup or authentication state. Never redirect away from it.
-          // Check the live router URL (not the captured navigation event), so
-          // stale subscriptions from earlier navigations don't redirect either.
-          if (this.isOnProvision()) {
-            this.isProvision = true;
-            if (state.authenticated) {
-              this.loadInitialData();
-            }
-            return;
-          }
           if (state.authenticated) {
             this.loadInitialData()
           } else if (!state.passwordConfigured) {
@@ -168,10 +129,6 @@ export class AppComponent implements OnInit {
         });
       }
     });
-  }
-
-  private isOnProvision(): boolean {
-    return this.router.url.split("?")[0] === "/provision";
   }
 
   private navigateIntro() {
@@ -192,7 +149,6 @@ export class AppComponent implements OnInit {
       session: this.sessionService.getSession(),
       settings: this.settingsService.getSettings(),
       osInfo: this.operatingSystemInformationService.getOperatingSystemInformation(),
-      deviceInformation: this.deviceInformationService.getDeviceInformation(),
     }).subscribe((result) => {
       this.loaded = true;
       this.applySettings(result.settings);

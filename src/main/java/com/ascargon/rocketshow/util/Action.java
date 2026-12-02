@@ -5,7 +5,6 @@ import com.ascargon.rocketshow.lighting.ActionLighting;
 import com.ascargon.rocketshow.lighting.designer.ActionScene;
 import com.ascargon.rocketshow.lighting.designer.ActionTempo;
 import com.ascargon.rocketshow.midi.ActionMidi;
-import com.ascargon.rocketshow.raspberry.ActionRaspberryGpio;
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import jakarta.xml.bind.annotation.XmlElement;
@@ -21,11 +20,9 @@ import java.util.List;
         include = JsonTypeInfo.As.WRAPPER_OBJECT)
 @JsonSubTypes({
         @JsonSubTypes.Type(value = ActionNull.class, name = "actionNull"),
-        @JsonSubTypes.Type(value = ActionSystem.class, name = "actionSystem"),
         @JsonSubTypes.Type(value = ActionTransport.class, name = "actionTransport"),
         @JsonSubTypes.Type(value = ActionMidi.class, name = "actionMidi"),
         @JsonSubTypes.Type(value = ActionLighting.class, name = "actionLighting"),
-        @JsonSubTypes.Type(value = ActionRaspberryGpio.class, name = "actionRaspberryGpio"),
         @JsonSubTypes.Type(value = ActionHttp.class, name = "actionHttp"),
         @JsonSubTypes.Type(value = ActionScene.class, name = "actionScene"),
         @JsonSubTypes.Type(value = ActionTempo.class, name = "actionTempo")
@@ -35,11 +32,9 @@ public abstract class Action {
     // Actions to be executed (e.g. by MIDI control or Raspberry GPIO events)
     public enum ActionType {
         NULL,
-        SYSTEM,
         TRANSPORT,
         MIDI,
         LIGHTING,
-        RASPBERRY_GPIO,
         HTTP,
         SCENE,
         TEMPO

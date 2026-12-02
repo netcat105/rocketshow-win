@@ -3,11 +3,9 @@ package com.ascargon.rocketshow.settings;
 import com.ascargon.rocketshow.StrictXml;
 import com.ascargon.rocketshow.lighting.designer.ActionScene;
 import com.ascargon.rocketshow.midi.MidiRouting;
+import com.ascargon.rocketshow.midi.ActionTriggerMidiNoteOn;
 import com.ascargon.rocketshow.midi.MidiService;
-import com.ascargon.rocketshow.raspberry.ActionTriggerRaspberryGpio;
 import com.ascargon.rocketshow.util.ActionTransport;
-import com.ascargon.rocketshow.util.DeviceInformation;
-import com.ascargon.rocketshow.util.DeviceInformationService;
 import com.ascargon.rocketshow.util.OperatingSystemInformation;
 import com.ascargon.rocketshow.util.OperatingSystemInformationService;
 import org.junit.jupiter.api.BeforeEach;
@@ -24,6 +22,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -69,22 +68,19 @@ class DefaultSettingsServiceTest {
 
     private final OperatingSystemInformationService operatingSystemInformationService = mock(OperatingSystemInformationService.class);
     private final MidiService midiService = mock(MidiService.class);
-    private final DeviceInformationService deviceInformationService = mock(DeviceInformationService.class);
     private final ApplicationEventPublisher applicationEventPublisher = mock(ApplicationEventPublisher.class);
 
     @BeforeEach
     void setUp() {
         OperatingSystemInformation operatingSystemInformation = new OperatingSystemInformation();
         operatingSystemInformation.setType(OperatingSystemInformation.Type.LINUX);
-        operatingSystemInformation.setSubType(OperatingSystemInformation.SubType.RASPBERRYOS);
 
         when(operatingSystemInformationService.getOperatingSystemInformation()).thenReturn(operatingSystemInformation);
-        when(deviceInformationService.getDeviceInformation()).thenReturn(new DeviceInformation());
     }
 
     // Start the service like the app does. It loads, migrates and saves the settings in the directory.
     private DefaultSettingsService start(Path directory) {
-        return new DefaultSettingsService(operatingSystemInformationService, midiService, deviceInformationService, applicationEventPublisher, directory.toString());
+        return new DefaultSettingsService(operatingSystemInformationService, midiService, applicationEventPublisher, directory.toString());
     }
 
     // All values of an XML file by their path, e.g. "settings/audioBusList/audioBus[0]/name" -> "My audio bus 1"
@@ -118,6 +114,11 @@ class DefaultSettingsServiceTest {
         for (Map.Entry<String, String> entry : before.entrySet()) {
             String element = entry.getKey().substring(entry.getKey().lastIndexOf('/') + 1, entry.getKey().lastIndexOf('['));
             if (REMOVED_ELEMENTS.contains(element) || MIGRATED_ELEMENTS.contains(element)) {
+                continue;
+            }
+
+            // In or below a part of the Raspberry Pi
+            if (Arrays.stream(entry.getKey().split("/")).map(part -> part.replaceAll("\\[\\d+]$", "")).anyMatch(StrictXml.RASPBERRY_ELEMENTS::contains)) {
                 continue;
             }
 
@@ -237,39 +238,7 @@ class DefaultSettingsServiceTest {
     }
 
     @Test
-    void publishesChangedGpio() throws Exception {
-        DefaultSettingsService settingsService = start(Files.createTempDirectory(tempPath, "settings"));
-
-        settingsService.save();
-        verify(applicationEventPublisher, never()).publishEvent(any(RaspberryGpioChangedEvent.class));
-
-        // Another button
-        ActionTriggerRaspberryGpio trigger = new ActionTriggerRaspberryGpio();
-        trigger.setPinId(22);
-        settingsService.getSettings().getActionTriggerRaspberryGpioList().add(trigger);
-        settingsService.save();
-        verify(applicationEventPublisher, times(1)).publishEvent(any(RaspberryGpioChangedEvent.class));
-
-        // Another action of the button
-        ActionTransport play = new ActionTransport();
-        play.setTransportActionType(ActionTransport.TransportActionType.PLAY);
-        trigger.getActionList().add(play);
-        settingsService.save();
-        verify(applicationEventPublisher, times(2)).publishEvent(any(RaspberryGpioChangedEvent.class));
-
-        // Another output
-        settingsService.getSettings().getRaspberryGpioOutputPinBcmList().add(23);
-        settingsService.save();
-        verify(applicationEventPublisher, times(3)).publishEvent(any(RaspberryGpioChangedEvent.class));
-
-        settingsService.getSettings().setOffsetMillisMidi(10);
-        settingsService.save();
-        verify(applicationEventPublisher, times(3)).publishEvent(any(RaspberryGpioChangedEvent.class));
-    }
-
-
-    @Test
-    void keepsTheSceneAButtonPlaysAfterARestart() throws Exception {
+    void keepsTheSceneAMidiNotePlaysAfterARestart() throws Exception {
         Path directory = Files.createTempDirectory(tempPath, "scene");
         DefaultSettingsService settingsService = start(directory);
 
@@ -278,13 +247,13 @@ class DefaultSettingsServiceTest {
         play.setProjectName("Club Lights");
         play.setScene("Warm wash");
         play.setUntilStopped(true);
-        ActionTriggerRaspberryGpio trigger = new ActionTriggerRaspberryGpio();
-        trigger.setPinId(22);
+        ActionTriggerMidiNoteOn trigger = new ActionTriggerMidiNoteOn();
+        trigger.setNote(22);
         trigger.getActionList().add(play);
-        settingsService.getSettings().getActionTriggerRaspberryGpioList().add(trigger);
+        settingsService.getSettings().getActionTriggerMidiList().add(trigger);
         settingsService.save();
 
-        ActionScene loaded = (ActionScene) start(directory).getSettings().getActionTriggerRaspberryGpioList().getFirst().getActionList().getFirst();
+        ActionScene loaded = (ActionScene) start(directory).getSettings().getActionTriggerMidiList().getFirst().getActionList().getFirst();
         assertEquals(ActionScene.SceneActionType.PLAY_SCENE, loaded.getSceneActionType());
         assertEquals("Club Lights", loaded.getProjectName());
         assertEquals("Warm wash", loaded.getScene());

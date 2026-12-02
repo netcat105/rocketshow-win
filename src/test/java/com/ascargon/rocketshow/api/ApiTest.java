@@ -4,11 +4,6 @@ import com.ascargon.rocketshow.settings.ApiKey;
 import com.ascargon.rocketshow.settings.Settings;
 import com.ascargon.rocketshow.settings.SettingsService;
 import com.ascargon.rocketshow.settings.SettingsUpdateSystemService;
-import com.ascargon.rocketshow.update.UpdateService;
-import com.ascargon.rocketshow.util.FactoryResetService;
-import com.ascargon.rocketshow.util.RebootService;
-import com.ascargon.rocketshow.util.ShutdownService;
-import com.ascargon.rocketshow.util.SshService;
 import jakarta.servlet.Filter;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -43,20 +38,10 @@ abstract class ApiTest {
     SettingsUpdateSystemService settingsUpdateSystemService;
 
     // Never really run these, not even when a test wrongly gets access
-    @MockitoBean
-    RebootService rebootService;
 
-    @MockitoBean
-    ShutdownService shutdownService;
 
-    @MockitoBean
-    FactoryResetService factoryResetService;
 
-    @MockitoBean
-    SshService sshService;
 
-    @MockitoBean
-    UpdateService updateService;
 
     @Autowired
     WebApplicationContext webApplicationContext;
@@ -76,9 +61,6 @@ abstract class ApiTest {
     // The settings the tests change, to restore them afterwards
     private String language;
     private String deviceName;
-    private Boolean wlanApEnable;
-    private String wlanApPassphrase;
-    private Boolean tlsEnable;
 
     @BeforeEach
     void setUpApi() {
@@ -87,9 +69,6 @@ abstract class ApiTest {
         Settings settings = settingsService.getSettings();
         language = settings.getLanguage();
         deviceName = settings.getDeviceName();
-        wlanApEnable = settings.getWlanApEnable();
-        wlanApPassphrase = settings.getWlanApPassphrase();
-        tlsEnable = settings.getTlsEnable();
 
         resetAccess();
     }
@@ -99,9 +78,6 @@ abstract class ApiTest {
         Settings settings = settingsService.getSettings();
         settings.setLanguage(language);
         settings.setDeviceName(deviceName);
-        settings.setWlanApEnable(wlanApEnable);
-        settings.setWlanApPassphrase(wlanApPassphrase);
-        settings.setTlsEnable(tlsEnable);
 
         resetAccess();
         settingsService.save();

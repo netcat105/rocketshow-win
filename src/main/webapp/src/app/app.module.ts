@@ -39,8 +39,6 @@ import { WaitDialogService } from "./services/wait-dialog.service";
 
 import { AppComponent } from "./app.component";
 import { IntroComponent } from "./intro/intro.component";
-import { ProvisionComponent } from "./provision/provision.component";
-import { UpdateProgressComponent } from "./update-progress/update-progress.component";
 import { ConnectionComponent } from "./connection/connection.component";
 import { PlayComponent } from "./play/play.component";
 import { PlayModeSwitchComponent } from "./play/play-mode-switch/play-mode-switch.component";
@@ -53,7 +51,6 @@ import { SettingsComponent } from "./settings/settings.component";
 import { SettingsSystemComponent } from "./settings/settings-system/settings-system.component";
 import { SettingsAdvancedComponent } from "./settings/settings-advanced/settings-advanced.component";
 import { SettingsMidiComponent } from "./settings/settings-midi/settings-midi.component";
-import { SettingsNetworkComponent } from "./settings/settings-network/settings-network.component";
 import { SettingsAudioComponent } from "./settings/settings-audio/settings-audio.component";
 import { SettingsVideoComponent } from "./settings/settings-video/settings-video.component";
 import { SettingsLightingComponent } from "./settings/settings-lighting/settings-lighting.component";
@@ -62,7 +59,6 @@ import { EditorCompositionComponent } from "./editor/editor-composition/editor-c
 import { EditorSetComponent } from "./editor/editor-set/editor-set.component";
 import { EditorCompositionFileComponent } from "./editor/editor-composition/editor-composition-file/editor-composition-file.component";
 import { RoutingDetailsComponent } from "./routing-details/routing-details.component";
-import { UpdateDialogComponent } from "./settings/update-dialog/update-dialog.component";
 import { WaitDialogComponent } from "./wait-dialog/wait-dialog.component";
 import { InfoDialogComponent } from "./info-dialog/info-dialog.component";
 import { RemoteDeviceSelectionComponent } from "./remote-device-selection/remote-device-selection.component";
@@ -89,14 +85,10 @@ import { ActionComponent } from "./action/action.component";
 import { EditorCompositionActionComponent } from "./editor/editor-composition/editor-composition-action/editor-composition-action.component";
 import { ActionTriggerCompositionComponent } from "./editor/editor-composition/action-trigger-composition/action-trigger-composition.component";
 import { EditorMediaComponent } from "./editor/editor-media/editor-media.component";
-import { SettingsExternalControlComponent } from "./settings/settings-external-control/settings-external-control.component";
-import { ActionTriggerRaspberryGpioComponent } from "./settings/settings-external-control/action-trigger-raspberry-gpio/action-trigger-raspberry-gpio.component";
 import { SettingsSchedulerComponent } from "./settings/settings-scheduler/settings-scheduler.component";
 import { ScheduledCompositionComponent } from "./settings/settings-scheduler/scheduled-composition/scheduled-composition.component";
 import { ActionNullComponent } from "./action/action-null/action-null.component";
-import { ActionSystemComponent } from "./action/action-system/action-system.component";
 import { ActionTransportComponent } from "./action/action-transport/action-transport.component";
-import { ActionRaspberryGpioComponent } from "./action/action-raspberry-gpio/action-raspberry-gpio.component";
 import { ActionHttpComponent } from "./action/action-http/action-http.component";
 import { ActionLightingComponent } from "./action/action-lighting/action-lighting.component";
 import { ActionMidiComponent } from "./action/action-midi/action-midi.component";
@@ -106,18 +98,12 @@ import { SettingsSecurityComponent } from "./settings/settings-security/settings
 import { SettingsAccountComponent } from "./settings/settings-account/settings-account.component";
 import { ChangePasswordDialogComponent } from './settings/change-password-dialog/change-password-dialog.component';
 import { NewApiKeyDialogComponent } from "./settings/new-api-key-dialog/new-api-key-dialog.component";
-import { SelfTestResultDialogComponent } from "./settings/self-test-result-dialog/self-test-result-dialog.component";
 import { HealthStatusComponent } from "./settings/health-status/health-status.component";
 import { HealthDialogComponent } from "./settings/health-dialog/health-dialog.component";
-import { DeviceInformationService } from "./services/device-information.service";
-import { SparkUpsellService } from "./services/spark-upsell.service";
-import { SparkHintComponent } from "./spark-hint/spark-hint.component";
 import { HealthService } from "./services/health.service";
-import { SelfTestService } from "./services/self-test.service";
 
 const appRoutes: Routes = [
   { path: "intro", component: IntroComponent },
-  { path: "provision", component: ProvisionComponent },
   { path: "play", component: PlayComponent },
   {
     path: "editor",
@@ -146,7 +132,6 @@ const appRoutes: Routes = [
         ArraySortPipe,
         AppComponent,
         IntroComponent,
-        ProvisionComponent,
         ParticleBackgroundComponent,
         PlayComponent,
         PlayModeSwitchComponent,
@@ -165,13 +150,10 @@ const appRoutes: Routes = [
         SettingsSystemComponent,
         WarningDialogComponent,
         SettingsAdvancedComponent,
-        UpdateDialogComponent,
-        UpdateProgressComponent,
         BackupRestoreDialogComponent,
         WaitDialogComponent,
         InfoDialogComponent,
         SettingsMidiComponent,
-        SettingsNetworkComponent,
         SettingsAudioComponent,
         SettingsVideoComponent,
         RemoteDeviceSelectionComponent,
@@ -199,14 +181,10 @@ const appRoutes: Routes = [
         ActionTriggerMidiSongSelectComponent,
         ActionTriggerMidiSystemRealTimeComponent,
         ActionTriggerCompositionComponent,
-        SettingsExternalControlComponent,
-        ActionTriggerRaspberryGpioComponent,
         SettingsSchedulerComponent,
         ScheduledCompositionComponent,
         ActionNullComponent,
-        ActionSystemComponent,
         ActionTransportComponent,
-        ActionRaspberryGpioComponent,
         ActionHttpComponent,
         ActionSceneComponent,
         ActionTempoComponent,
@@ -214,11 +192,9 @@ const appRoutes: Routes = [
         ActionMidiComponent,
         ChangePasswordDialogComponent,
         NewApiKeyDialogComponent,
-        SelfTestResultDialogComponent,
         HealthStatusComponent,
         HealthDialogComponent,
         SortablejsDirective,
-        SparkHintComponent,
     ],
     bootstrap: [AppComponent], imports: [BrowserModule,
         RouterModule.forRoot(appRoutes, { enableTracing: false, useHash: true }),
@@ -262,10 +238,7 @@ const appRoutes: Routes = [
         WaitDialogService,
         InfoDialogService,
         ToastGeneralErrorService,
-        DeviceInformationService,
-        SparkUpsellService,
         HealthService,
-        SelfTestService,
         provideHttpClient(withInterceptorsFromDi()),
     ] })
 export class AppModule {}

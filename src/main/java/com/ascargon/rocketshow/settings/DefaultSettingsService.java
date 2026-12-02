@@ -40,26 +40,22 @@ public class DefaultSettingsService implements SettingsService {
 
     private final OperatingSystemInformationService operatingSystemInformationService;
     private final MidiService midiService;
-    private final DeviceInformationService deviceInformationService;
     private final ApplicationEventPublisher applicationEventPublisher;
 
     private Settings settings;
     private String lastSavedDefaultComposition;
     private List<ScheduledComposition> lastSavedScheduledCompositionList = new ArrayList<>();
     private String lastSavedMidiRoutings;
-    private String lastSavedRaspberryGpio;
 
     public DefaultSettingsService(
             OperatingSystemInformationService operatingSystemInformationService,
             MidiService midiService,
-            DeviceInformationService deviceInformationService,
             ApplicationEventPublisher applicationEventPublisher,
             // The directory of the settings, e.g. for tests. Otherwise, it depends on the device.
             @Value("${rocketshow.directory:}") String directory
     ) {
         this.operatingSystemInformationService = operatingSystemInformationService;
         this.midiService = midiService;
-        this.deviceInformationService = deviceInformationService;
         this.applicationEventPublisher = applicationEventPublisher;
 
         this.directory = directory;
@@ -98,17 +94,10 @@ public class DefaultSettingsService implements SettingsService {
             lastSavedDefaultComposition = getNormalizedDefaultComposition();
             lastSavedScheduledCompositionList = getScheduledCompositionListCopy();
             lastSavedMidiRoutings = getMidiRoutings();
-            lastSavedRaspberryGpio = getRaspberryGpio();
             save();
         } catch (JAXBException e) {
             logger.error("Could not save settings", e);
         }
-    }
-
-    @Override
-    public boolean isReadOnlyFileSystem() {
-        // Check, whether Rocket Show runs on the A/B read only filesystem with writable data or not (true)
-        return deviceInformationService.getDeviceInformation().isAvailable();
     }
 
     private MidiDevice getFirstMidiNonSerialDevice(MidiDirection midiDirection) throws MidiUnavailableException {
@@ -279,26 +268,6 @@ public class DefaultSettingsService implements SettingsService {
             settings.setLoggingLevel(Settings.LoggingLevel.INFO);
         }
 
-        if (OperatingSystemInformation.SubType.RASPBERRYOS.equals(operatingSystemInformationService.getOperatingSystemInformation().getSubType())) {
-            // Raspbian-specific settings
-
-            if (settings.getEnableRaspberryGpio() == null) {
-                settings.setEnableRaspberryGpio(true);
-            }
-
-            if (settings.getWlanApEnable() == null) {
-                settings.setWlanApEnable(true);
-            }
-        }
-
-        if (settings.getWlanApHwMode() == null) {
-            settings.setWlanApHwMode("g");
-        }
-
-        if (settings.getWlanApChannel() == null) {
-            settings.setWlanApChannel(7);
-        }
-
         if (settings.getInstrumentList().isEmpty()) {
             Instrument instrument;
 
@@ -333,15 +302,6 @@ public class DefaultSettingsService implements SettingsService {
 
         if (settings.getDesignerLivePreview() == null) {
             settings.setDesignerLivePreview(true);
-        }
-
-        if (settings.getWlanApCountryCode() == null) {
-            if (deviceInformationService.getDeviceInformation().isAvailable()) {
-                String countryCode = deviceInformationService.getDeviceInformation().getCountry();
-                if (countryCode != null && !countryCode.isBlank()) {
-                    settings.setWlanApCountryCode(countryCode);
-                }
-            }
         }
     }
 
@@ -425,7 +385,6 @@ public class DefaultSettingsService implements SettingsService {
         }
 
         renamed |= ActionTrigger.renameComposition(settings.getActionTriggerMidiList(), previousName, name);
-        renamed |= ActionTrigger.renameComposition(settings.getActionTriggerRaspberryGpioList(), previousName, name);
 
         for (MidiControl midiControl : settings.getMidiControlList()) {
             if (previousName.equals(midiControl.getCompositionName())) {
@@ -454,7 +413,6 @@ public class DefaultSettingsService implements SettingsService {
         publishDefaultCompositionChangedEventIfNeeded();
         publishScheduledCompositionsChangedEventIfNeeded();
         publishMidiRoutingsChangedEventIfNeeded();
-        publishRaspberryGpioChangedEventIfNeeded();
     }
 
     @Override
@@ -481,7 +439,6 @@ public class DefaultSettingsService implements SettingsService {
         lastSavedDefaultComposition = getNormalizedDefaultComposition();
         lastSavedScheduledCompositionList = getScheduledCompositionListCopy();
         lastSavedMidiRoutings = getMidiRoutings();
-        lastSavedRaspberryGpio = getRaspberryGpio();
 
         logger.info("Settings loaded");
     }
@@ -557,32 +514,6 @@ public class DefaultSettingsService implements SettingsService {
         applicationEventPublisher.publishEvent(new MidiRoutingsChangedEvent());
     }
 
-    // The GPIO triggers and outputs, to find out whether they changed
-    private String getRaspberryGpio() {
-        if (settings == null) {
-            return null;
-        }
-
-        return new ObjectMapper().writeValueAsString(Arrays.asList(
-                settings.getEnableRaspberryGpio(),
-                settings.getRaspberryGpioDebounceMillis(),
-                settings.getActionTriggerRaspberryGpioList(),
-                settings.getRaspberryGpioOutputPinBcmList()
-        ));
-    }
-
-    private void publishRaspberryGpioChangedEventIfNeeded() {
-        String raspberryGpio = getRaspberryGpio();
-
-        // Only when they changed, because the pins are set up again
-        if (Objects.equals(lastSavedRaspberryGpio, raspberryGpio)) {
-            return;
-        }
-
-        lastSavedRaspberryGpio = raspberryGpio;
-        applicationEventPublisher.publishEvent(new RaspberryGpioChangedEvent());
-    }
-
     private void migrateToVersion2() {
         // move the audio device into all buses
         for (AudioBus audioBus : settings.getAudioBusList()) {
@@ -638,10 +569,6 @@ public class DefaultSettingsService implements SettingsService {
                     break;
                 case SET_COMPOSITION_INDEX:
                     // Not migrated because not used currently
-                    break;
-                case REBOOT:
-                    action = new ActionSystem();
-                    ((ActionSystem) action).setSystemActionType(ActionSystem.SystemActionType.REBOOT);
                     break;
             }
 

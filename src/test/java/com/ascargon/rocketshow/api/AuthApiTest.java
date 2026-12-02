@@ -25,14 +25,11 @@ class AuthApiTest extends ApiTest {
 
     private final ObjectMapper objectMapper = new ObjectMapper();
 
-    private ObjectNode setupRequest(String password, boolean wifiApEnabled, String wifiApPassword) {
+    private ObjectNode setupRequest(String password) {
         ObjectNode request = objectMapper.createObjectNode();
         request.put("language", "de");
         request.put("deviceName", "Stage left");
         request.put("password", password);
-        request.put("wifiApEnabled", wifiApEnabled);
-        request.put("wifiApPassword", wifiApPassword);
-        request.put("tlsEnabled", false);
         return request;
     }
 
@@ -62,14 +59,12 @@ class AuthApiTest extends ApiTest {
 
     @Test
     void setsUpTheUnitAndLogsIn() throws Exception {
-        MvcResult result = postJson("/api/auth/setup", setupRequest(ADMIN_PASSWORD, true, "wifi-password"), null);
+        MvcResult result = postJson("/api/auth/setup", setupRequest(ADMIN_PASSWORD), null);
         assertEquals(200, result.getResponse().getStatus());
         MockHttpSession admin = (MockHttpSession) result.getRequest().getSession(false);
 
         assertEquals("de", settingsService.getSettings().getLanguage());
         assertEquals("Stage left", settingsService.getSettings().getDeviceName());
-        assertTrue(settingsService.getSettings().getWlanApEnable());
-        assertEquals("wifi-password", settingsService.getSettings().getWlanApPassphrase());
         verify(settingsUpdateSystemService).update();
 
         JsonNode me = me(admin);
@@ -79,21 +74,8 @@ class AuthApiTest extends ApiTest {
     }
 
     @Test
-    void refusesAPassphraseWhichLeavesTheAccessPointOpen() throws Exception {
-        // E.g. the admin password of 6 characters, used for the access point as well
-        assertEquals(400, postJson("/api/auth/setup", setupRequest("123456", true, "123456"), null).getResponse().getStatus());
-        assertNull(settingsService.getSettings().getAdminPasswordHash());
-
-        assertEquals(400, postJson("/api/auth/setup", setupRequest(ADMIN_PASSWORD, true, "x".repeat(64)), null).getResponse().getStatus());
-
-        // Without access point, its passphrase doesn't matter and is not kept
-        assertEquals(200, postJson("/api/auth/setup", setupRequest("123456", false, "123456"), null).getResponse().getStatus());
-        assertNotEquals("123456", settingsService.getSettings().getWlanApPassphrase());
-    }
-
-    @Test
     void refusesASetupWithoutPassword() throws Exception {
-        assertEquals(400, postJson("/api/auth/setup", setupRequest(" ", false, ""), null).getResponse().getStatus());
+        assertEquals(400, postJson("/api/auth/setup", setupRequest(" "), null).getResponse().getStatus());
     }
 
     @Test
@@ -149,32 +131,11 @@ class AuthApiTest extends ApiTest {
     }
 
     @Test
-    void refusesToSaveAPassphraseWhichLeavesTheAccessPointOpen() throws Exception {
-        MockHttpSession admin = loginAsAdmin();
-        String settingsJson = mockMvc.perform(get("/api/system/settings").session(admin)).andReturn().getResponse().getContentAsString();
-        ObjectNode settings = (ObjectNode) objectMapper.readTree(settingsJson);
-        settings.put("wlanApEnable", true);
-
-        settings.put("wlanApPassphrase", "1234567");
-        assertEquals(400, postJson("/api/system/settings", settings, admin).getResponse().getStatus());
-
-        settings.put("wlanApPassphrase", "x".repeat(64));
-        assertEquals(400, postJson("/api/system/settings", settings, admin).getResponse().getStatus());
-
-        // Open on purpose
-        settings.put("wlanApPassphrase", "");
-        assertEquals(200, postJson("/api/system/settings", settings, admin).getResponse().getStatus());
-    }
-
-    @Test
-    void savesTheSettingsWithAShortPassphraseOfADisabledAccessPoint() throws Exception {
+    void savesTheSettings() throws Exception {
         MockHttpSession admin = loginAsAdmin();
         String settingsJson = mockMvc.perform(get("/api/system/settings").session(admin)).andReturn().getResponse().getContentAsString();
         ObjectNode settings = (ObjectNode) objectMapper.readTree(settingsJson);
 
-        // e.g. left by an earlier release
-        settings.put("wlanApEnable", false);
-        settings.put("wlanApPassphrase", "123456");
         settings.put("deviceName", "Stage right");
 
         assertEquals(200, postJson("/api/system/settings", settings, admin).getResponse().getStatus());

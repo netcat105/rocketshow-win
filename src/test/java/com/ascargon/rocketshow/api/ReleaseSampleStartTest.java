@@ -81,7 +81,6 @@ class ReleaseSampleStartTest extends ApiTest {
     @Test
     void loadsTheData() {
         assertEquals(directory + File.separator, settingsService.getSettings().getBasePath());
-        assertTrue(settingsService.getSettings().getEnableRaspberryGpio());
 
         assertEquals("Sample composition", compositionService.getAllCompositions().stream().map(Composition::getName).findFirst().orElse(null));
         assertEquals("Sample set", compositionService.getAllSets().stream().map(Set::getName).findFirst().orElse(null));

@@ -224,59 +224,28 @@ export class SettingsComponent implements OnInit {
                 }
               }
 
-              if (!result.wlanApSsid || result.wlanApSsid.length == 0) {
-                result.wlanApSsid = "Rocket Show";
-              }
-
-              // The access point only gets protected by a passphrase of 8 to 63 characters
-              if (
-                result.wlanApEnable &&
-                result.wlanApPassphrase &&
-                (result.wlanApPassphrase.length < 8 || result.wlanApPassphrase.length > 63)
-              ) {
-                this.settingsError(
-                  "settings.wlan-ap-wpa-passphrase-short-error"
-                );
-                return;
-              }
-
               // Save the settings on the device
               this.settingsService
                 .saveSettings()
                 .pipe(
                   map(() => {
-                    // http -> https or vice versa
-                    const protocolChanged = this.initialSettings.tlsEnable != result.tlsEnable;
-
                     this.copyInitialSettings(result);
                     this.translateService.use(result.language);
 
                     this.settingsService.settingsChanged.next();
                     this.settingsPersonalService.settingsChanged.next();
 
-                    if (protocolChanged) {
-                      const host = window.location.host;
-                      const hash = '/#/settings?settingsSaved=true';
-
-                      const targetUrl = result.tlsEnable
-                        ? `https://${host}${hash}`
-                        : `http://${host}${hash}`;
-
-                      window.location.replace(targetUrl);
-                      // window.location.reload();
-                    } else {
-                      this.translateService
-                        .get([
-                          "settings.toast-save-success",
-                          "settings.toast-save-success-title",
-                        ])
-                        .subscribe((result) => {
-                          this.toastrService.success(
-                            result["settings.toast-save-success"],
-                            result["settings.toast-save-success-title"]
-                          );
-                        });
-                    }
+                    this.translateService
+                      .get([
+                        "settings.toast-save-success",
+                        "settings.toast-save-success-title",
+                      ])
+                      .subscribe((result) => {
+                        this.toastrService.success(
+                          result["settings.toast-save-success"],
+                          result["settings.toast-save-success-title"]
+                        );
+                      });
                   }),
                   catchError((err) => {
                     return this.toastGeneralErrorService.show(err);

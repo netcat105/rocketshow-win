@@ -201,14 +201,6 @@ public class RemoteDevice {
         doPost(apiUrl, null, false);
     }
 
-    public void reboot() {
-        doPost("system/reboot");
-    }
-
-    public void shutdown() {
-        doPost("system/shutdown");
-    }
-
     public void load(boolean synchronous, String name) {
         doPost("transport/load?name=" + URLEncoder.encode(name, StandardCharsets.UTF_8), null, synchronous);
     }

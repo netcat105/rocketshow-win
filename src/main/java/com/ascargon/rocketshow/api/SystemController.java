@@ -11,15 +11,10 @@ import com.ascargon.rocketshow.lighting.designer.DesignerService;
 import com.ascargon.rocketshow.midi.MidiDeviceInService;
 import com.ascargon.rocketshow.midi.MidiDeviceOutService;
 import com.ascargon.rocketshow.play.PlayerService;
-import com.ascargon.rocketshow.selftest.SelfTestRequest;
-import com.ascargon.rocketshow.selftest.SelfTestResult;
-import com.ascargon.rocketshow.selftest.SelfTestService;
 import com.ascargon.rocketshow.settings.ApiKey;
 import com.ascargon.rocketshow.settings.Settings;
 import com.ascargon.rocketshow.settings.SettingsService;
 import com.ascargon.rocketshow.settings.SettingsUpdateSystemService;
-import com.ascargon.rocketshow.update.UpdateService;
-import com.ascargon.rocketshow.update.UpdateState;
 import com.ascargon.rocketshow.update.VersionInfo;
 import com.ascargon.rocketshow.update.VersionService;
 import com.ascargon.rocketshow.util.*;
@@ -35,9 +30,6 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.FileInputStream;
-import java.net.ConnectException;
-import java.net.SocketTimeoutException;
-import java.net.UnknownHostException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -54,13 +46,9 @@ class SystemController {
     private final StateService stateService;
     private final SetService setService;
     private final PlayerService playerService;
-    private final RebootService rebootService;
-    private final ShutdownService shutdownService;
     private final SettingsService settingsService;
     private final MidiDeviceInService midiDeviceInService;
     private final MidiDeviceOutService midiDeviceOutService;
-    private final UpdateService updateService;
-    private final FactoryResetService factoryResetService;
     private final LogDownloadService logDownloadService;
     private final DiskSpaceService diskSpaceService;
     private final OperatingSystemInformationService operatingSystemInformationService;
@@ -69,27 +57,19 @@ class SystemController {
     private final BackupService backupService;
     private final SettingsUpdateSystemService settingsUpdateSystemService;
     private final ActionExecutionService actionExecutionService;
-    private final DeviceInformationService deviceInformationService;
     private final HealthService healthService;
     private final VersionService versionService;
-    private final SshService sshService;
     private final LightingService lightingService;
-    private final LanService lanService;
     private final BuildInfoService buildInfoService;
-    private final SelfTestService selfTestService;
 
     public SystemController(
             ControllerService controllerService,
             StateService stateService,
             SetService setService,
             PlayerService playerService,
-            RebootService rebootService,
-            ShutdownService shutdownService,
             SettingsService settingsService,
             MidiDeviceInService midiDeviceInService,
             MidiDeviceOutService midiDeviceOutService,
-            UpdateService updateService,
-            FactoryResetService factoryResetService,
             LogDownloadService logDownloadService,
             DiskSpaceService diskSpaceService,
             OperatingSystemInformationService operatingSystemInformationService,
@@ -98,26 +78,18 @@ class SystemController {
             BackupService backupService,
             SettingsUpdateSystemService settingsUpdateSystemService,
             ActionExecutionService actionExecutionService,
-            DeviceInformationService deviceInformationService,
             HealthService healthService,
             VersionService versionService,
-            SshService sshService,
             LightingService lightingService,
-            LanService lanService,
-            BuildInfoService buildInfoService,
-            SelfTestService selfTestService
+            BuildInfoService buildInfoService
     ) {
         this.controllerService = controllerService;
         this.stateService = stateService;
         this.setService = setService;
         this.playerService = playerService;
-        this.rebootService = rebootService;
-        this.shutdownService = shutdownService;
         this.settingsService = settingsService;
         this.midiDeviceInService = midiDeviceInService;
         this.midiDeviceOutService = midiDeviceOutService;
-        this.updateService = updateService;
-        this.factoryResetService = factoryResetService;
         this.logDownloadService = logDownloadService;
         this.diskSpaceService = diskSpaceService;
         this.operatingSystemInformationService = operatingSystemInformationService;
@@ -126,14 +98,10 @@ class SystemController {
         this.backupService = backupService;
         this.settingsUpdateSystemService = settingsUpdateSystemService;
         this.actionExecutionService = actionExecutionService;
-        this.deviceInformationService = deviceInformationService;
         this.healthService = healthService;
         this.versionService = versionService;
-        this.sshService = sshService;
         this.lightingService = lightingService;
-        this.lanService = lanService;
         this.buildInfoService = buildInfoService;
-        this.selfTestService = selfTestService;
     }
 
     private void settingsUpdateSystem() {
@@ -143,23 +111,6 @@ class SystemController {
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponse> handleException(Exception exception) {
         return controllerService.handleException(exception);
-    }
-
-    @PostMapping("reboot")
-    public ResponseEntity<Void> reboot() throws Exception {
-        rebootService.reboot();
-        return new ResponseEntity<>(HttpStatus.OK);
-    }
-
-    @PostMapping("shutdown")
-    public ResponseEntity<Void> shutdown() throws Exception {
-        shutdownService.shutdown();
-        return new ResponseEntity<>(HttpStatus.OK);
-    }
-
-    @PostMapping("enable-ssh")
-    public ResponseEntity<String> enableSsh() throws Exception {
-        return ResponseEntity.ok(sshService.enableSsh());
     }
 
     @PostMapping("reload-settings")
@@ -181,22 +132,6 @@ class SystemController {
         return versionService.getCurrentVersionInfo();
     }
 
-    @GetMapping("remote-version")
-    public ResponseEntity<VersionInfo> remoteVersion(@RequestParam(value = "testBranch", required = false, defaultValue = "false") boolean testBranch) throws Exception {
-        try {
-            return ResponseEntity.ok(versionService.getRemoteVersionInfo(testBranch));
-        } catch (UnknownHostException | ConnectException | SocketTimeoutException e) {
-            logger.warn("No internet connection while checking for remote version: " + e.getMessage());
-            return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).build();
-        }
-    }
-
-    @PostMapping("update")
-    public ResponseEntity<Void> update(@RequestParam(value = "testBranch", required = false, defaultValue = "false") boolean testBranch) throws Exception {
-        updateService.update(testBranch);
-        return new ResponseEntity<>(HttpStatus.OK);
-    }
-
     @GetMapping("state")
     public com.ascargon.rocketshow.api.State getState() {
         return stateService.getCurrentState(
@@ -206,11 +141,6 @@ class SystemController {
         );
     }
 
-    @GetMapping("update-state")
-    public UpdateState getUpdateState() {
-        return updateService.getCurrentState();
-    }
-
     @GetMapping("settings")
     public Settings getSettings() {
         return settingsService.getSettings();
@@ -218,8 +148,6 @@ class SystemController {
 
     @PostMapping("settings")
     public ResponseEntity<Void> saveSettings(@RequestBody Settings settings) throws JAXBException {
-        WlanApPassphrase.check(settings.getWlanApEnable(), settings.getWlanApPassphrase());
-
         // Process API keys
         for (ApiKey apiKey : settings.getApiKeyList()) {
             if (apiKey.getKey() != null && !apiKey.getKey().isEmpty()) {
@@ -266,13 +194,6 @@ class SystemController {
         lightingService.updateUniverses(lightingUniverseList);
         settingsService.getSettings().setLightingUniverseList(lightingUniverseList);
         settingsService.save();
-        return new ResponseEntity<>(HttpStatus.OK);
-    }
-
-    @PostMapping("factory-reset")
-    public ResponseEntity<Void> factoryReset() throws Exception {
-        factoryResetService.reset();
-        rebootService.reboot();
         return new ResponseEntity<>(HttpStatus.OK);
     }
 
@@ -323,31 +244,9 @@ class SystemController {
         return new ResponseEntity<>(HttpStatus.OK);
     }
 
-    @GetMapping("device-information")
-    public DeviceInformation getDeviceInformation() throws Exception {
-        return deviceInformationService.getDeviceInformation();
-    }
-
-    @PostMapping("device-information")
-    public ResponseEntity<Void> storeDeviceInformation(@RequestBody DeviceInformation deviceInformation) throws Exception {
-        deviceInformationService.storeDeviceInformation(deviceInformation);
-        return new ResponseEntity<>(HttpStatus.OK);
-    }
-
-    @GetMapping("lan-info")
-    public LanInfo getLanInfo() {
-        return lanService.getLanInfo();
-    }
-
     @GetMapping("health")
     public HealthStatus getHealth() {
         return healthService.getHealthStatus();
-    }
-
-    // Plays test tones and switches outputs, see testing/README.md. 409 while a composition plays.
-    @PostMapping("test")
-    public SelfTestResult test(@RequestBody(required = false) SelfTestRequest selfTestRequest) throws Exception {
-        return selfTestService.run(selfTestRequest);
     }
 
 }

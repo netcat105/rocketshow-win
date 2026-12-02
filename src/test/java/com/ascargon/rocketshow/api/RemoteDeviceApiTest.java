@@ -136,8 +136,6 @@ class RemoteDeviceApiTest extends ApiTest {
         remoteDevice.setCompositionName(SONG);
         remoteDevice.playAsSample(SONG);
         remoteDevice.sendMidiSignal(new MidiSignal(128, 0, 60, 0));
-        remoteDevice.reboot();
-        remoteDevice.shutdown();
 
         ActionTransport action = new ActionTransport();
         action.setTransportActionType(ActionTransport.TransportActionType.STOP);
@@ -146,7 +144,7 @@ class RemoteDeviceApiTest extends ApiTest {
         actionExecutionService.execute(action);
 
         // This unit answers each, like the other units do
-        for (Request received : receivedRequests(11)) {
+        for (Request received : receivedRequests(9)) {
             assertEquals(200, getStatus(replay(received)), received.toString());
         }
     }

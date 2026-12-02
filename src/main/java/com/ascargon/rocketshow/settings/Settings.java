@@ -6,7 +6,6 @@ import com.ascargon.rocketshow.audio.AudioDevice;
 import com.ascargon.rocketshow.lighting.LightingUniverse;
 import com.ascargon.rocketshow.lighting.OlaPlugin;
 import com.ascargon.rocketshow.midi.*;
-import com.ascargon.rocketshow.raspberry.ActionTriggerRaspberryGpio;
 import com.ascargon.rocketshow.scheduler.ScheduledComposition;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.xml.bind.annotation.XmlElement;
@@ -103,12 +102,6 @@ public class Settings {
 
     private MidiMapping midiMapping;
 
-    // Execute actions based on pressed buttons, connected to GPIO pins
-    private List<ActionTriggerRaspberryGpio> actionTriggerRaspberryGpioList = new ArrayList<>();
-
-    // All configured GPIO pins to be able to send commands to (high/low)
-    private List<Integer> raspberryGpioOutputPinBcmList = new ArrayList<>();
-
     // Used to collect all lighting events within a certain amount of time and send them alltogether, not
     // one by one as soon as they occur, for performance reasons. The higher, the more events will be "merged",
     // the lower, the more CPU it needs.
@@ -161,45 +154,9 @@ public class Settings {
     // display offers then.
     private boolean videoForceModesetting = false;
 
-    private Boolean lanStaticIpEnable;
-    private String lanIpAddress;
-    private String lanSubnetMask;
-    private String lanGateway;
-    private String lanDns1;
-    private String lanDns2;
-    private Boolean wlanApEnable;
-    private String wlanApSsid = "Rocket Show";
-    private String wlanApPassphrase = "";
-    private boolean wlanApSsidHide = false;
-    private String wlanApHwMode;
-    private Integer wlanApChannel;
-    private String wlanApCountryCode;
-    private Boolean enableRaspberryGpio = false;
-    private Long raspberryGpioDebounceMillis = 3L;
-
-    /**
-     * @deprecated Was never really in use
-     */
-    @Deprecated
-    private boolean raspberryGpioNoHardwareTrigger = false;
-
-    /**
-     * @deprecated Was never really in use
-     */
-    @Deprecated
-    private int raspberryGpioTimerPeriodMillis = 2;
-
-    /**
-     * @deprecated Was never really in use
-     */
-    @Deprecated
-    private int raspberryGpioCyclesHigh = 3;
-
     private Boolean enableMonitor;
     private Integer designerFrequencyHertz;
     private Boolean designerLivePreview = false;
-
-    private Boolean updateTestBranch = false;
 
     private List<Instrument> instrumentList = new ArrayList<>();
 
@@ -208,7 +165,6 @@ public class Settings {
     private String adminPasswordHash;
 
     private List<ApiKey> apiKeyList = new ArrayList<>();
-    private Boolean tlsEnable = false;
 
     @XmlElement(name = "remoteDevice")
     @XmlElementWrapper(name = "remoteDeviceList")
@@ -234,12 +190,6 @@ public class Settings {
         return midiControlList;
     }
 
-    @XmlElement(name = "raspberryGpioOutputPinBcm")
-    @XmlElementWrapper(name = "raspberryGpioOutputPinBcmList")
-    public List<Integer> getRaspberryGpioOutputPinBcmList() {
-        return raspberryGpioOutputPinBcmList;
-    }
-
     @XmlElement(name = "audioBus")
     @XmlElementWrapper(name = "audioBusList")
     public List<AudioBus> getAudioBusList() {
@@ -250,12 +200,6 @@ public class Settings {
     @XmlElementWrapper(name = "instrumentList")
     public List<Instrument> getInstrumentList() {
         return instrumentList;
-    }
-
-    @XmlElement(name = "actionTriggerRaspberryGpio")
-    @XmlElementWrapper(name = "actionTriggerRaspberryGpioList")
-    public List<ActionTriggerRaspberryGpio> getActionTriggerRaspberryGpioList() {
-        return actionTriggerRaspberryGpioList;
     }
 
     @XmlElementWrapper(name = "actionTriggerMidiList")

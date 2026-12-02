@@ -15,8 +15,6 @@ import com.ascargon.rocketshow.midi.MidiRouterFactory;
 import com.ascargon.rocketshow.midi.MidiSignal;
 import com.ascargon.rocketshow.midi.MidiSource;
 import com.ascargon.rocketshow.play.PlayerService;
-import com.ascargon.rocketshow.raspberry.ActionRaspberryGpio;
-import com.ascargon.rocketshow.raspberry.RaspberryGpioOutService;
 import com.ascargon.rocketshow.settings.SettingsService;
 import com.sun.net.httpserver.HttpServer;
 import org.junit.jupiter.api.BeforeEach;
@@ -56,10 +54,8 @@ class DefaultActionExecutionServiceTest {
 
     private final PlayerService playerService = mock(PlayerService.class);
     private final SettingsService settingsService = mock(SettingsService.class);
-    private final RebootService rebootService = mock(RebootService.class);
     private final LightingService lightingService = mock(LightingService.class);
     private final MidiRouter midiRouter = mock(MidiRouter.class);
-    private final RaspberryGpioOutService raspberryGpioOutService = mock(RaspberryGpioOutService.class);
     private final ScenePlayerService scenePlayerService = mock(ScenePlayerService.class);
     private final TempoService tempoService = mock(TempoService.class);
 
@@ -70,7 +66,7 @@ class DefaultActionExecutionServiceTest {
         MidiRouterFactory midiRouterFactory = mock(MidiRouterFactory.class);
         when(midiRouterFactory.getSettingsMidiRouter(any())).thenReturn(midiRouter);
 
-        actionExecutionService = new DefaultActionExecutionService(playerService, settingsService, rebootService, lightingService, midiRouterFactory, raspberryGpioOutService, scenePlayerService, tempoService);
+        actionExecutionService = new DefaultActionExecutionService(playerService, settingsService, lightingService, midiRouterFactory, scenePlayerService, tempoService);
     }
 
     private static ActionTransport transport(ActionTransport.TransportActionType type, String compositionName) {
@@ -169,19 +165,12 @@ class DefaultActionExecutionServiceTest {
     }
 
     @Test
-    void handsLightingGpioAndRebootToTheirServices() throws Exception {
+    void handsLightingToItsService() throws Exception {
         ActionLighting lighting = new ActionLighting();
-        ActionRaspberryGpio gpio = new ActionRaspberryGpio();
-        gpio.setPinId(17);
-        gpio.setHigh(true);
-        ActionSystem reboot = new ActionSystem();
-        reboot.setSystemActionType(ActionSystem.SystemActionType.REBOOT);
 
-        actionExecutionService.executeFromTrigger(trigger(lighting, gpio, reboot));
+        actionExecutionService.executeFromTrigger(trigger(lighting));
 
         verify(lightingService).executeAction(lighting);
-        verify(raspberryGpioOutService).executeAction(gpio);
-        verify(rebootService).reboot();
     }
 
     @Test
@@ -293,7 +282,7 @@ class DefaultActionExecutionServiceTest {
     void executesNothingForAnEmptyTrigger() throws Exception {
         actionExecutionService.executeFromTrigger(trigger());
 
-        verifyNoInteractions(playerService, rebootService, lightingService, raspberryGpioOutService);
+        verifyNoInteractions(playerService, lightingService);
     }
 
 }

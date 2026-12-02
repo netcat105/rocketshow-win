@@ -43,8 +43,8 @@ public class DefaultBackupService implements BackupService {
     // package): a backup restored on another device must not arrive linked, nor make it this device
     private final List<String> backedUpFileList = Arrays.asList("compositions", "sets", "designer", "fixtures", "media", "session.xml", "settings.xml");
 
+    private final AppRestartService appRestartService;
     private final SettingsService settingsService;
-    private final RebootService rebootService;
 
     // Releases before stored the backup file here
     private final static String BACKUP_FILE_NAME = "backup.tar.gz";
@@ -109,9 +109,9 @@ public class DefaultBackupService implements BackupService {
 
     }
 
-    public DefaultBackupService(SettingsService settingsService, RebootService rebootService) {
+    public DefaultBackupService(SettingsService settingsService, AppRestartService appRestartService) {
+        this.appRestartService = appRestartService;
         this.settingsService = settingsService;
-        this.rebootService = rebootService;
 
         // The rest of an interrupted restore or a backup file of an earlier release
         FileUtils.deleteQuietly(getRestoreDirectory());
@@ -339,14 +339,14 @@ public class DefaultBackupService implements BackupService {
 
         FileUtils.deleteQuietly(restoreDirectory.toFile());
 
-        logger.info("Backup has been restored. Reboot...");
+        logger.info("Backup has been restored. Restart...");
 
         // Answer the request before
         Thread thread = new Thread(() -> {
             try {
-                rebootService.reboot();
+                appRestartService.restart();
             } catch (Exception e) {
-                logger.error("Could not reboot after restoring the backup", e);
+                logger.error("Could not restart after restoring the backup", e);
             }
         });
         thread.start();

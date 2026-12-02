@@ -4,8 +4,6 @@ import { TranslateService } from '@ngx-translate/core';
 import { AuthService } from '../services/auth.service';
 import { Router } from '@angular/router';
 import { ToastGeneralErrorService } from '../services/toast-general-error.service';
-import { DeviceInformationService } from '../services/device-information.service';
-import { DeviceInformation } from '../models/device-information';
 
 @Component({
   selector: 'app-intro',
@@ -15,8 +13,6 @@ import { DeviceInformation } from '../models/device-information';
 })
 export class IntroComponent {
 
-  deviceInformation: DeviceInformation;
-
   currentStep = 1;
   maxStep = 1;
   language: string = 'en';
@@ -25,14 +21,6 @@ export class IntroComponent {
   adminPassword2: string = '';
   passwordsDontMatch: boolean = false;
 
-  wifiApEnabled: boolean = true;
-  wifiApPasswordSame: boolean = true;
-  wifiApPassword1: string = '';
-  wifiApPassword2: string = '';
-  wifiApPasswordsDontMatch: boolean = false;
-
-  tlsEnable: boolean = false;
-
   loading: boolean = false;
 
   constructor(
@@ -40,12 +28,8 @@ export class IntroComponent {
     private translateService: TranslateService,
     private authService: AuthService,
     private router: Router,
-    private toastGeneralErrorService: ToastGeneralErrorService,
-    private deviceInformationService: DeviceInformationService
+    private toastGeneralErrorService: ToastGeneralErrorService
   ) {
-    this.deviceInformationService.getDeviceInformation().subscribe((deviceInformation) => {
-      this.deviceInformation = deviceInformation;
-    });
   }
 
   switchLanguage(language: string) {
@@ -63,49 +47,13 @@ export class IntroComponent {
     this.passwordsDontMatch = true;
   }
 
-  nextStepAdminPw() {
+  // The admin password is the last step
+  finishAdminPw() {
     this.validatePassword();
     if (this.passwordsDontMatch) {
       return;
     }
-    this.nextStep();
-  }
-
-  validateWifiApPassword() {
-    this.wifiApPasswordsDontMatch = false;
-
-    if (this.wifiApPassword1 === this.wifiApPassword2) {
-      return;
-    }
-
-    this.wifiApPasswordsDontMatch = true;
-  }
-
-  nextStepWifiApPw() {
-    this.validateWifiApPassword();
-    if (this.wifiApPasswordsDontMatch) {
-      return;
-    }
-    this.nextStep();
-  }
-
-  // The access point is the last step on units without secured connection
-  finishWifiApPw() {
-    this.validateWifiApPassword();
-    if (this.wifiApPasswordsDontMatch) {
-      return;
-    }
     this.finish();
-  }
-
-  // The access point only gets protected by a password of 8 to 63 characters. A shorter one leaves it open.
-  wifiApPasswordTooShort(): boolean {
-    if (!this.wifiApEnabled) {
-      return false;
-    }
-
-    const password = this.wifiApPasswordSame ? this.adminPassword1 : this.wifiApPassword1;
-    return !password || password.length < 8 || password.length > 63;
   }
 
   finish() {
@@ -119,21 +67,13 @@ export class IntroComponent {
       this.authService.setup(
         this.language,
         this.deviceName,
-        this.adminPassword1,
-        this.wifiApEnabled,
-        this.wifiApPasswordSame ? this.adminPassword1 : this.wifiApPassword1,
-        this.tlsEnable
+        this.adminPassword1
       ).subscribe({
         next: () => {
           this.authService.init().subscribe(() => {
             this.settingsService.settingsChanged.next();
 
-            const host = window.location.host;
-            const targetUrl = this.tlsEnable
-              ? `https://${host}`
-              : `http://${host}`;
-
-            window.location.replace(targetUrl);
+            window.location.replace(window.location.origin);
           });
         },
         error: (err) => {
@@ -145,7 +85,7 @@ export class IntroComponent {
   }
 
   nextStep(): void {
-    if (this.currentStep < 5) {
+    if (this.currentStep < 3) {
       this.currentStep++;
       this.maxStep = this.currentStep;
     }
@@ -158,7 +98,7 @@ export class IntroComponent {
   }
 
   goToStep(step: number): void {
-    if (step >= 1 && step <= 5 && step <= this.maxStep) {
+    if (step >= 1 && step <= 3 && step <= this.maxStep) {
       this.currentStep = step;
     }
   }

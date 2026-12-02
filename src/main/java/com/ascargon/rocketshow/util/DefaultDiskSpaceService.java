@@ -1,69 +1,40 @@
 package com.ascargon.rocketshow.util;
 
+import com.ascargon.rocketshow.settings.SettingsService;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 
-import java.nio.charset.StandardCharsets;
+import java.io.File;
 
 /**
- * Returns the used and available disk space.
+ * Returns the used and available space on the drive of the data folder.
  *
  * @author Moritz A. Vieli
  */
 @Service
 public class DefaultDiskSpaceService implements DiskSpaceService {
 
-    private final DeviceInformationService deviceInformationService;
+    private final static double BYTES_PER_MB = 1000 * 1000;
 
-    public DefaultDiskSpaceService(
-            DeviceInformationService deviceInformationService
-    ) {
-        this.deviceInformationService = deviceInformationService;
+    private final SettingsService settingsService;
+
+    public DefaultDiskSpaceService(@Lazy SettingsService settingsService) {
+        this.settingsService = settingsService;
     }
 
     @Override
-    public DiskSpace get() throws Exception {
-        DiskSpace diskSpace = new DiskSpace();
-        String root = "/";
-
-        if (deviceInformationService.getDeviceInformation().isAvailable()) {
-            root = "/data";
-        }
-
-        // Get the used and available space in MB
-        ProcessBuilder pb = new ProcessBuilder("df", "-BMB", root);
-        Process process = pb.start();
-
-        return parse(new String(process.getInputStream().readAllBytes(), StandardCharsets.UTF_8), root);
+    public DiskSpace get() {
+        return get(new File(settingsService.getSettings().getBasePath()));
     }
 
-    // The used and available space of the passed mount point in the output of "df -BMB"
     // Package visible for the tests
-    static DiskSpace parse(String output, String root) {
+    static DiskSpace get(File directory) {
         DiskSpace diskSpace = new DiskSpace();
+        long total = directory.getTotalSpace();
+        long usable = directory.getUsableSpace();
 
-        // Loop over each line
-        for (String line : output.split("\\R")) {
-            line = line.replaceAll("\t", " ");
-            line = line.replaceAll(" +", " ");
-            line = line.replaceAll("MB", "");
-
-            String[] parts = line.split(" ");
-
-            // skip header line
-            if (parts.length < 6 || "Used".equalsIgnoreCase(parts[2])) {
-                continue;
-            }
-
-            String usedMB = parts[2];
-            String availableMB = parts[3];
-            String drive = parts[5];
-
-            if (root.equals(drive)) {
-                diskSpace.setUsedMB(Double.parseDouble(usedMB));
-                diskSpace.setAvailableMB(Double.parseDouble(availableMB));
-            }
-        }
-
+        diskSpace.setUsedMB(Math.round((total - usable) / BYTES_PER_MB));
+        diskSpace.setAvailableMB(Math.round(usable / BYTES_PER_MB));
         return diskSpace;
     }
 

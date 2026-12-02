@@ -1,5 +1,5 @@
 // Smoke test of the web app on a new unit: the initial setup, uploading media, creating a composition and a set,
-// opening the designer, saving the settings and running the self-test, like a user does after unpacking a unit. Run
+// opening the designer and saving the settings, like a user does after installing Rocket Show. Run
 // it against a unit started from the built jar:
 //
 //   BASE_URL=http://localhost:8080 node smoke.mjs
@@ -117,23 +117,9 @@ try {
     await page.getByRole('button', { name: 'Next' }).click();
     await page.locator('input[name="password1"]').fill(adminPassword);
     await page.locator('input[name="password2"]').fill(adminPassword);
-    await page.getByRole('button', { name: 'Next' }).click();
-  });
-
-  await step('Refuse a short password of the wireless access point', async () => {
-    // A passphrase with less than 8 characters leaves the access point open
-    await page.locator('input[name="wifiApEnabled"]').check({ force: true });
-    await page.locator('#wifiApSame').uncheck();
-    await page.locator('input[name="password1"]:visible').fill('short12');
-    await page.locator('input[name="password2"]:visible').fill('short12');
-    await page.getByText('needs 8 to 63 characters').waitFor();
-    if (await page.getByRole('button', { name: 'Finish' }).isEnabled()) {
-      throw new Error('The setup can be finished with an access point passphrase of 7 characters');
-    }
   });
 
   await step('Finish the setup', async () => {
-    await page.locator('input[name="wifiApDeactivated"]').check({ force: true });
     await page.getByRole('button', { name: 'Finish' }).click();
     await page.waitForURL(/#\/play/);
   });
@@ -246,29 +232,6 @@ try {
     if (value !== renamedDeviceName) {
       throw new Error(`The settings show the device name "${value}" instead of "${renamedDeviceName}"`);
     }
-  });
-
-  await step('Run the self-test in the advanced settings', async () => {
-    await page.locator('a.nav-link[href="#advanced"]').click();
-    await page.locator('#runSelfTest').click();
-    // After the warning about the test tones and the outputs it switches
-    await page.locator('app-warning-dialog').getByRole('button', { name: 'OK' }).click();
-    // In a dialog of its own, shown once the wait dialog has faded out
-    await page.locator('modal-container.show app-self-test-result-dialog #selfTestResult').waitFor({ timeout: 60000 });
-    await page.locator('app-wait-dialog').waitFor({ state: 'detached' });
-
-    // Some checks depend on the machine running the unit (e.g. its clock, network or kernel log), so a check may fail
-    const result = await page.locator('#selfTestResult').innerText();
-    console.log(result);
-    if (!/^(Passed|Failed)/.test(result) || await page.locator('#selfTestResult tbody tr').count() < 20) {
-      throw new Error(`The self-test of the new unit shows no result for every check:\n${result}`);
-    }
-  });
-
-  await step('Close the result of the self-test', async () => {
-    await page.locator('#closeSelfTestResult').click();
-    await page.locator('app-self-test-result-dialog').waitFor({ state: 'detached' });
-    await page.locator('#runSelfTest').waitFor();
   });
 
   console.log('The web app works');

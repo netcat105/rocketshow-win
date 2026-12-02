@@ -4,7 +4,6 @@ import com.ascargon.rocketshow.audio.AudioBus;
 import com.ascargon.rocketshow.audio.AudioDevice;
 import com.ascargon.rocketshow.audio.DefaultAudioService;
 import com.ascargon.rocketshow.lighting.LightingService;
-import com.ascargon.rocketshow.util.LanService;
 import com.ascargon.rocketshow.util.OperatingSystemInformation;
 import com.ascargon.rocketshow.util.OperatingSystemInformationService;
 import org.junit.jupiter.api.BeforeEach;
@@ -52,15 +51,12 @@ class SystemConfigFilesTest {
         when(operatingSystemInformationService.getOperatingSystemInformation()).thenReturn(operatingSystemInformation);
 
         settingsUpdateSystemService = new DefaultSettingsUpdateSystemService(settingsService, new DefaultAudioService(operatingSystemInformationService),
-                operatingSystemInformationService, mock(LightingService.class), mock(LanService.class), mock(ApplicationEventPublisher.class));
+                operatingSystemInformationService, mock(LightingService.class), mock(ApplicationEventPublisher.class));
 
         settings.setAudioOutput(Settings.AudioOutput.DEVICE);
         settings.setAlsaPeriodSize(16384);
         settings.setAlsaBufferSize(5);
 
-        settings.setWlanApSsid("Rocket Show");
-        settings.setWlanApHwMode("g");
-        settings.setWlanApChannel(7);
     }
 
     @Test
@@ -155,53 +151,6 @@ class SystemConfigFilesTest {
                     period_size 16384
                 """), alsaSettings);
         assertEquals(true, alsaSettings.contains("pcm.rs_My_Device2 {"), alsaSettings);
-    }
-
-    @Test
-    void protectsTheAccessPointWithThePassphrase() {
-        settings.setWlanApPassphrase("secret-passphrase");
-        settings.setWlanApCountryCode("CH");
-
-        assertEquals("""
-                interface=wlan0
-                driver=nl80211
-                ssid=Rocket Show
-                utf8_ssid=1
-                hw_mode=g
-                channel=7
-                country_code=CH
-                wmm_enabled=0
-                macaddr_acl=0
-                auth_algs=1
-                ignore_broadcast_ssid=0
-                wpa=2
-                wpa_passphrase=secret-passphrase
-                wpa_key_mgmt=WPA-PSK
-                wpa_pairwise=TKIP
-                rsn_pairwise=CCMP
-                """, settingsUpdateSystemService.getHostapdConfig(settings));
-    }
-
-    @Test
-    void opensAHiddenAccessPointWithoutPassphrase() {
-        settings.setWlanApPassphrase("");
-        settings.setWlanApSsidHide(true);
-
-        assertEquals("""
-                interface=wlan0
-                driver=nl80211
-                ssid=Rocket Show
-                utf8_ssid=1
-                hw_mode=g
-                channel=7
-                wmm_enabled=0
-                macaddr_acl=0
-                auth_algs=1
-                ignore_broadcast_ssid=1
-                wpa_key_mgmt=WPA-PSK
-                wpa_pairwise=TKIP
-                rsn_pairwise=CCMP
-                """, settingsUpdateSystemService.getHostapdConfig(settings));
     }
 
 }

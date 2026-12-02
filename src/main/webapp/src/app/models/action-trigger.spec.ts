@@ -3,9 +3,7 @@ import { ActionHttp } from "./action-http";
 import { ActionLighting } from "./action-lighting";
 import { ActionMidi } from "./action-midi";
 import { ActionNull } from "./action-null";
-import { ActionRaspberryGpio } from "./action-raspberry-gpio";
 import { ActionScene } from "./action-scene";
-import { ActionSystem } from "./action-system";
 import { ActionTempo } from "./action-tempo";
 import { ActionTransport } from "./action-transport";
 import { ActionTriggerComposition } from "./action-trigger-composition";
@@ -16,11 +14,9 @@ import { ActionTriggerComposition } from "./action-trigger-composition";
 describe("Actions of a trigger", () => {
   const actionClasses: { [type: string]: new (data?: any) => Action } = {
     NULL: ActionNull,
-    SYSTEM: ActionSystem,
     TRANSPORT: ActionTransport,
     MIDI: ActionMidi,
     LIGHTING: ActionLighting,
-    RASPBERRY_GPIO: ActionRaspberryGpio,
     HTTP: ActionHttp,
     SCENE: ActionScene,
     TEMPO: ActionTempo,

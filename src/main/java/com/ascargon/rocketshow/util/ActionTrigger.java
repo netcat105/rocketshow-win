@@ -5,7 +5,6 @@ import com.ascargon.rocketshow.lighting.ActionLighting;
 import com.ascargon.rocketshow.lighting.designer.ActionScene;
 import com.ascargon.rocketshow.lighting.designer.ActionTempo;
 import com.ascargon.rocketshow.midi.ActionMidi;
-import com.ascargon.rocketshow.raspberry.ActionRaspberryGpio;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.xml.bind.annotation.XmlElement;
 import jakarta.xml.bind.annotation.XmlElementWrapper;
@@ -24,11 +23,9 @@ public abstract class ActionTrigger {
 
     @XmlElementWrapper(name = "actionList")
     @XmlElements({@XmlElement(type = ActionNull.class, name = "actionNull"),
-            @XmlElement(type = ActionSystem.class, name = "actionSystem"),
             @XmlElement(type = ActionTransport.class, name = "actionTransport"),
             @XmlElement(type = ActionMidi.class, name = "actionMidi"),
             @XmlElement(type = ActionLighting.class, name = "actionLighting"),
-            @XmlElement(type = ActionRaspberryGpio.class, name = "actionRaspberryGpio"),
             @XmlElement(type = ActionHttp.class, name = "actionHttp"),
             @XmlElement(type = ActionScene.class, name = "actionScene"),
             @XmlElement(type = ActionTempo.class, name = "actionTempo")})

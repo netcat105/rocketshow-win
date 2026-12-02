@@ -3,7 +3,6 @@ package com.ascargon.rocketshow;
 import com.ascargon.rocketshow.composition.Composition;
 import com.ascargon.rocketshow.session.Session;
 import com.ascargon.rocketshow.settings.Settings;
-import com.ascargon.rocketshow.update.UpdateState;
 import org.junit.jupiter.api.DynamicTest;
 import org.junit.jupiter.api.TestFactory;
 
@@ -35,8 +34,6 @@ class CompatibilityTest {
             return Settings.class;
         } else if (fileName.equals("session.xml")) {
             return Session.class;
-        } else if (fileName.equals("update.xml")) {
-            return UpdateState.class;
         }
 
         return null;
@@ -48,10 +45,12 @@ class CompatibilityTest {
 
         List<Path> files;
         try (Stream<Path> paths = Files.walk(compatPath)) {
-            // Designer projects are played in DesignerProjectCompatibilityTest
+            // Designer projects are played in DesignerProjectCompatibilityTest. update.xml is the state of a system
+            // update of the Raspberry Pi, which the Windows version doesn't update.
             files = paths
                     .filter(Files::isRegularFile)
                     .filter(path -> !path.getParent().getFileName().toString().equals("designer"))
+                    .filter(path -> !path.getFileName().toString().equals("update.xml"))
                     .sorted()
                     .toList();
         }

@@ -61,22 +61,10 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
 
                         .requestMatchers(HttpMethod.POST, "/api/auth/setup").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/api/system/device-information").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/system/device-information").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/system/health").permitAll()
 
-                        // Permit update state, because otherwise a new login is required after booting into a new slot (with
-                        // maybe different persisted Spring Boot serialized session).
-                        .requestMatchers(HttpMethod.GET, "/api/system/update-state").permitAll()
-
-                        .requestMatchers(HttpMethod.POST, "/api/system/test").access(setupOrAdminAuthorizationManager)
-
-                        // Provisioning endpoints: accessible without login as long as the initial setup (intro) is not
-                        // yet completed, so a device can be provisioned and updated before any admin password is set.
-                        .requestMatchers(HttpMethod.POST, "/api/system/update").access(setupOrAdminAuthorizationManager)
+                        // The version, also before the initial setup (intro) is completed
                         .requestMatchers(HttpMethod.GET, "/api/system/current-version").access(setupOrAdminAuthorizationManager)
-                        .requestMatchers(HttpMethod.GET, "/api/system/remote-version").access(setupOrAdminAuthorizationManager)
-                        .requestMatchers("/api/update/state").access(setupOrAdminAuthorizationManager)
 
                         // Shared endpoints
                         // .requestMatchers(HttpMethod.POST, "/api/transport/play").hasAnyRole("ADMIN", "DEVICE")
@@ -139,7 +127,7 @@ public class SecurityConfig {
     }
 
     // Grants access when the initial setup (intro) is not yet completed (no admin password set), or to an
-    // authenticated admin otherwise. Used for provisioning and update endpoints that must be reachable before setup.
+    // authenticated admin otherwise. Used for endpoints that must be reachable before the setup.
     @Bean
     AuthorizationManager<RequestAuthorizationContext> setupOrAdminAuthorizationManager(SettingsService settingsService) {
         return (authentication, context) -> {

@@ -10,7 +10,7 @@
   </div>
 </div>
 
-@if (settings?.audioOutput == 'DEVICE' && !deviceInformation?.available) {
+@if (settings?.audioOutput == 'DEVICE') {
 <div class="form-group row">
   <label class="col-sm-3 col-form-label">{{
     "settings.audio-sample-rate" | translate
@@ -29,7 +29,7 @@
 </div>
 }
 
-@if (settings?.audioOutput == 'DEVICE' && !deviceInformation?.available) {
+@if (settings?.audioOutput == 'DEVICE') {
 <div class="form-group row">
   <label class="col-sm-3 col-form-label">{{
     "settings.alsa-period-size" | translate
@@ -54,7 +54,7 @@
 </div>
 }
 
-@if (settings?.audioOutput == 'DEVICE' && !deviceInformation?.available) {
+@if (settings?.audioOutput == 'DEVICE') {
 <div class="form-group row">
   <label class="col-sm-3 col-form-label">{{
     "settings.alsa-buffer-size" | translate
