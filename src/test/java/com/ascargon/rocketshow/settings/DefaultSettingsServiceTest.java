@@ -117,8 +117,8 @@ class DefaultSettingsServiceTest {
                 continue;
             }
 
-            // In or below a part of the Raspberry Pi
-            if (Arrays.stream(entry.getKey().split("/")).map(part -> part.replaceAll("\\[\\d+]$", "")).anyMatch(StrictXml.RASPBERRY_ELEMENTS::contains)) {
+            // In or below a part, which the Windows version doesn't have
+            if (Arrays.stream(entry.getKey().split("/")).map(part -> part.replaceAll("\\[\\d+]$", "")).anyMatch(StrictXml.NOT_ON_WINDOWS::contains)) {
                 continue;
             }
 
@@ -153,6 +153,14 @@ class DefaultSettingsServiceTest {
             // Nothing of the old file is lost when the settings are saved
             List<String> lostValues = getLostValues(getValues(settingsFile), getValues(savedFile));
             assertTrue(lostValues.isEmpty(), compatPath.relativize(settingsFile) + " lost values: " + lostValues);
+
+            // The universes, which were sent through OLA, keep their number
+            Map<String, String> savedValues = getValues(savedFile);
+            for (Map.Entry<String, String> entry : getValues(settingsFile).entrySet()) {
+                if (entry.getKey().endsWith("/olaUniverseId[0]")) {
+                    assertEquals(entry.getValue(), savedValues.get(entry.getKey().replace("/olaUniverseId[0]", "/universeId[0]")), entry.getKey());
+                }
+            }
 
             // The next start loads the saved settings unchanged
             String saved = Files.readString(savedFile);

@@ -205,22 +205,6 @@
             <version>1.27.1</version>
         </dependency>
 
-        <!-- For the OLA client -->
-        <dependency>
-            <groupId>com.google.protobuf</groupId>
-            <artifactId>protobuf-java</artifactId>
-            <version>3.21.12</version>
-        </dependency>
-
-        <!-- Add the local OLA client library, because there exists no Maven resource -->
-        <dependency>
-            <groupId>ola</groupId>
-            <artifactId>org.openlighting</artifactId>
-            <version>0.0.3</version>
-            <scope>system</scope>
-            <systemPath>${project.basedir}/src/main/resources/lib/ola-java-client-0.0.3.jar</systemPath>
-        </dependency>
-
         <!-- For Gstreamer -->
         <dependency>
             <groupId>org.freedesktop.gstreamer</groupId>
@@ -282,12 +266,6 @@
                         <groupId>org.jacoco</groupId>
                         <artifactId>jacoco-maven-plugin</artifactId>
                         <version>0.8.12</version>
-                        <configuration>
-                            <excludes>
-                                <!-- Libraries shipped with the app (e.g. the OLA client) -->
-                                <exclude>lib/**</exclude>
-                            </excludes>
-                        </configuration>
                         <executions>
                             <execution>
                                 <goals>

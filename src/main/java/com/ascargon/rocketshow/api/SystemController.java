@@ -6,7 +6,6 @@ import com.ascargon.rocketshow.health.HealthService;
 import com.ascargon.rocketshow.health.HealthStatus;
 import com.ascargon.rocketshow.lighting.LightingService;
 import com.ascargon.rocketshow.lighting.LightingUniverse;
-import com.ascargon.rocketshow.lighting.OlaPlugin;
 import com.ascargon.rocketshow.lighting.designer.DesignerService;
 import com.ascargon.rocketshow.midi.MidiDeviceInService;
 import com.ascargon.rocketshow.midi.MidiDeviceOutService;
@@ -181,18 +180,10 @@ class SystemController {
         return new ResponseEntity<>(HttpStatus.OK);
     }
 
-    @PostMapping("settings-lighting-ola-plugins")
-    public ResponseEntity<Void> updateLightingOlaPlugins(@RequestBody List<OlaPlugin> olaPluginList) throws JAXBException {
-        settingsService.getSettings().setLightingOlaPluginList(olaPluginList);
-        settingsService.save();
-        settingsUpdateSystem();
-        return new ResponseEntity<>(HttpStatus.OK);
-    }
-
     @PostMapping("settings-lighting-universes")
     public ResponseEntity<Void> updateLightingUniverses(@RequestBody List<LightingUniverse> lightingUniverseList) throws JAXBException {
-        lightingService.updateUniverses(lightingUniverseList);
         settingsService.getSettings().setLightingUniverseList(lightingUniverseList);
+        lightingService.updateUniverses(lightingUniverseList);
         settingsService.save();
         return new ResponseEntity<>(HttpStatus.OK);
     }

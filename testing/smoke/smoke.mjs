@@ -1,5 +1,6 @@
 // Smoke test of the web app on a new unit: the initial setup, uploading media, creating a composition and a set,
-// opening the designer and saving the settings, like a user does after installing Rocket Show. Run
+// opening the designer, saving the settings and sending a universe with Art-Net, like a user does after installing
+// Rocket Show. Run
 // it against a unit started from the built jar:
 //
 //   BASE_URL=http://localhost:8080 node smoke.mjs
@@ -10,6 +11,7 @@
 import { chromium } from 'playwright';
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
+import { createSocket } from 'node:dgram';
 
 const baseUrl = process.env.BASE_URL || 'http://localhost:8080';
 const screenshotDirectory = process.env.SCREENSHOT_DIRECTORY || 'screenshots';
@@ -21,6 +23,9 @@ const compositionName = 'Smoke test & composition #1 + 50%';
 const renamedCompositionName = 'Renamed smoke test & composition #1 + 50%';
 const setName = 'Smoke test set & more #2';
 const mediaFileName = 'smoke test click #1 + 2.wav';
+// The universe sent with Art-Net to a node on this computer
+const artNetPort = 6454;
+const artNetUniverse = 7;
 
 mkdirSync(screenshotDirectory, { recursive: true });
 
@@ -231,6 +236,35 @@ try {
     const value = await deviceNameInput().inputValue();
     if (value !== renamedDeviceName) {
       throw new Error(`The settings show the device name "${value}" instead of "${renamedDeviceName}"`);
+    }
+  });
+
+  await step('Send a universe with Art-Net', async () => {
+    // A node on this computer, which waits for an ArtDmx packet of the universe
+    const node = createSocket({ type: 'udp4', reuseAddr: true });
+    const received = new Promise((resolve, reject) => {
+      const timeout = setTimeout(() => reject(new Error(`No Art-Net packet of universe ${artNetUniverse} arrived`)), 10000);
+      node.on('message', (message) => {
+        if (message.length >= 18 && message.toString('latin1', 0, 8) === 'Art-Net\0'
+          && message.readUInt16LE(8) === 0x5000 && message.readUInt16LE(14) === artNetUniverse) {
+          clearTimeout(timeout);
+          resolve();
+        }
+      });
+    });
+    await new Promise((resolve) => node.bind(artNetPort, '127.0.0.1', resolve));
+
+    try {
+      await page.locator('a.nav-link[href="#lighting"]').click();
+      await page.getByText('Add universe').click();
+      const universe = page.locator('#lighting .list-group-item').filter({ has: page.locator('.lighting-universe-protocol') }).last();
+      await universe.locator('.lighting-universe-number').fill(String(artNetUniverse));
+      await universe.locator('.lighting-universe-number').dispatchEvent('change');
+      await universe.locator('.lighting-universe-destination').fill('127.0.0.1');
+      await universe.locator('.lighting-universe-destination').dispatchEvent('change');
+      await received;
+    } finally {
+      node.close();
     }
   });
 

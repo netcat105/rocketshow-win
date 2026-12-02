@@ -1,8 +1,7 @@
 package com.ascargon.rocketshow.api;
 
 import com.ascargon.rocketshow.lighting.LightingService;
-import com.ascargon.rocketshow.lighting.OlaPlugin;
-import com.ascargon.rocketshow.lighting.OlaPort;
+import com.ascargon.rocketshow.lighting.DmxNetworkInterface;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -33,14 +32,9 @@ public class LightingController {
         return new ResponseEntity<>(HttpStatus.OK);
     }
 
-    @GetMapping("ola-plugins")
-    public List<OlaPlugin> getOlaPlugins() {
-        return lightingService.getOlaPlugins();
-    }
-
-    @GetMapping("ola-output-ports")
-    public List<OlaPort> getOlaOutputPorts() {
-        return lightingService.getOlaOutputPorts();
+    @GetMapping("network-interfaces")
+    public List<DmxNetworkInterface> getNetworkInterfaces() {
+        return lightingService.getNetworkInterfaces();
     }
 
 }

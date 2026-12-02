@@ -1,12 +1,11 @@
 import { forkJoin } from "rxjs";
-import { OlaPlugin } from "../../models/ola-plugin";
 import { Settings } from "../../models/settings";
 import { SettingsService } from "../../services/settings.service";
 import { Component, OnInit } from "@angular/core";
-import { finalize, map, switchMap } from "rxjs/operators";
+import { finalize } from "rxjs/operators";
 import { AuthService } from "../../services/auth.service";
-import { OlaPort } from "../../models/ola-port";
-import { LightingUniverse } from "../../models/lighting-universe";
+import { DmxProtocol, LightingUniverse } from "../../models/lighting-universe";
+import { DmxNetworkInterface } from "../../models/dmx-network-interface";
 
 @Component({
   selector: "app-settings-lighting",
@@ -16,12 +15,8 @@ import { LightingUniverse } from "../../models/lighting-universe";
 })
 export class SettingsLightingComponent implements OnInit {
   settings: Settings;
-  private allOlaPluginList: OlaPlugin[] = [];
-  availableOlaPluginList: OlaPlugin[] = [];
-  olaOutputPortList: OlaPort[] = [];
-  selectedOlaPlugin: OlaPlugin;
+  networkInterfaceList: DmxNetworkInterface[] = [];
   loading: boolean = true;
-  savingOlaPlugins: boolean = false;
   savingLightingUniverses: boolean = false;
   lightingUniverseSortableOptions = {
     onUpdate: () => this.updateLightingUniverseList(),
@@ -40,50 +35,19 @@ export class SettingsLightingComponent implements OnInit {
 
     this.loading = true;
 
-    this.settingsService
-      .getSettings()
+    forkJoin({
+      settings: this.settingsService.getSettings(),
+      networkInterfaces: this.settingsService.getNetworkInterfaceList(),
+    })
       .pipe(
-        switchMap((settings) =>
-          forkJoin({
-            olaPlugins: this.settingsService.getOlaPluginList(),
-            olaOutputPorts: this.settingsService.getOlaOutputPortList(),
-          }).pipe(map((response) => ({ settings, ...response })))
-        ),
         finalize(() => {
           this.loading = false;
         })
       )
       .subscribe((response) => {
         this.settings = response.settings;
-        this.allOlaPluginList = response.olaPlugins;
-        this.olaOutputPortList = response.olaOutputPorts;
-        this.refreshAvailableOlaPlugins();
+        this.networkInterfaceList = response.networkInterfaces;
       });
-  }
-
-  private refreshAvailableOlaPlugins() {
-    if (!this.authService.currentState?.authenticated) {
-      return;
-    }
-
-    this.availableOlaPluginList = [];
-    this.selectedOlaPlugin = null;
-
-    for (let olaPlugin of this.allOlaPluginList) {
-      let alreadyActivated = false;
-      for (let activatedOlaPlugin of this.settings.lightingOlaPluginList) {
-        if (activatedOlaPlugin.name === olaPlugin.name) {
-          alreadyActivated = true;
-          break;
-        }
-      }
-      if (!alreadyActivated) {
-        this.availableOlaPluginList.push(olaPlugin);
-      }
-    }
-    if (this.availableOlaPluginList.length > 0) {
-      this.selectedOlaPlugin = this.availableOlaPluginList[0];
-    }
   }
 
   ngOnInit() {
@@ -96,70 +60,29 @@ export class SettingsLightingComponent implements OnInit {
     });
   }
 
-  private updateOlaPluginList() {
-    this.savingOlaPlugins = true;
-    this.settingsService
-      .updateLightingOlaPlugins(this.settings.lightingOlaPluginList)
-      .pipe(
-        switchMap(() => this.settingsService.getOlaOutputPortList()),
-        finalize(() => {
-          this.savingOlaPlugins = false;
-        })
-      )
-      .subscribe((olaOutputPorts) => {
-        this.olaOutputPortList = olaOutputPorts;
-      });
-  }
-
   updateLightingUniverseList() {
     this.savingLightingUniverses = true;
     this.settingsService
       .updateLightingUniverses(this.settings.lightingUniverseList)
       .pipe(
-        switchMap(() =>
-          forkJoin({
-            savedSettings: this.settingsService.getSavedSettings(),
-            olaOutputPorts: this.settingsService.getOlaOutputPortList(),
-          })
-        ),
         finalize(() => {
           this.savingLightingUniverses = false;
         })
       )
-      .subscribe((response) => {
-        // Only take over the saved universes (e.g. with new UUIDs). Replacing
-        // the whole settings would discard unsaved changes in the other tabs.
-        this.settings.lightingUniverseList =
-          response.savedSettings.lightingUniverseList;
-        this.olaOutputPortList = response.olaOutputPorts;
+      .subscribe(() => {
+        this.settingsService.getSavedSettings().subscribe((savedSettings) => {
+          // Only take over the saved universes (e.g. with new UUIDs). Replacing
+          // the whole settings would discard unsaved changes in the other tabs.
+          this.settings.lightingUniverseList = savedSettings.lightingUniverseList;
+        });
       });
-  }
-
-  removeOlaPlugin(olaPlugin: OlaPlugin) {
-    for (var i = this.settings.lightingOlaPluginList.length - 1; i >= 0; i--) {
-      if (this.settings.lightingOlaPluginList[i].name == olaPlugin.name) {
-        this.settings.lightingOlaPluginList.splice(i, 1);
-      }
-    }
-    this.updateOlaPluginList();
-    this.refreshAvailableOlaPlugins();
-  }
-
-  addOlaPlugin() {
-    if (!this.selectedOlaPlugin) {
-      return;
-    }
-    this.settings.lightingOlaPluginList.push(this.selectedOlaPlugin);
-    this.updateOlaPluginList();
-    this.refreshAvailableOlaPlugins();
   }
 
   addLightingUniverse() {
     let lightingUniverse = new LightingUniverse();
     lightingUniverse.name =
       "Universe " + (this.settings.lightingUniverseList.length + 1);
-    lightingUniverse.olaUniverseId =
-      this.getNextOlaUniverseId();
+    lightingUniverse.universeId = this.getNextUniverseId();
 
     this.settings.lightingUniverseList.push(lightingUniverse);
     this.updateLightingUniverseList();
@@ -170,80 +93,45 @@ export class SettingsLightingComponent implements OnInit {
     this.updateLightingUniverseList();
   }
 
-  updateLightingUniversePort(lightingUniverse: LightingUniverse, olaOutputPortId: string) {
-    lightingUniverse.olaOutputPortId = olaOutputPortId || "";
-    const selectedPort = this.olaOutputPortList.find((p) => p.id === olaOutputPortId);
-    lightingUniverse.olaOutputPortDevice = selectedPort?.device || "";
+  updateLightingUniverseProtocol(lightingUniverse: LightingUniverse, protocol: DmxProtocol) {
+    lightingUniverse.protocol = protocol;
+
+    // sACN has no universe 0
+    if (protocol === "SACN" && !(lightingUniverse.universeId >= 1)) {
+      lightingUniverse.universeId = 1;
+    }
+
     this.updateLightingUniverseList();
   }
 
-  private getNextOlaUniverseId(): number {
+  getMinUniverseId(lightingUniverse: LightingUniverse): number {
+    return lightingUniverse.protocol === "SACN" ? 1 : 0;
+  }
+
+  getMaxUniverseId(lightingUniverse: LightingUniverse): number {
+    return lightingUniverse.protocol === "SACN" ? 63999 : 32767;
+  }
+
+  private getNextUniverseId(): number {
     let highestUniverseId = 0;
 
     for (let lightingUniverse of this.settings.lightingUniverseList) {
-      if (lightingUniverse.olaUniverseId > highestUniverseId) {
-        highestUniverseId = lightingUniverse.olaUniverseId;
+      if (lightingUniverse.universeId > highestUniverseId) {
+        highestUniverseId = lightingUniverse.universeId;
       }
     }
 
     return highestUniverseId + 1;
   }
 
-  getOlaOutputPortsForMapping(lightingUniverse: LightingUniverse): OlaPort[] {
-    const selectedOlaOutputPortId = lightingUniverse.olaOutputPortId || "";
-    let olaOutputPorts = this.olaOutputPortList.filter((olaOutputPort) => {
-      if (!olaOutputPort.id) {
-        return false;
-      }
+  // The adapter of the settings, also when it's not connected right now
+  getNetworkInterfaceOptions(): DmxNetworkInterface[] {
+    const address = this.settings?.dmxNetworkInterfaceAddress;
 
-      return (
-        olaOutputPort.id === selectedOlaOutputPortId ||
-        !this.isOlaOutputPortSelectedByOtherMapping(olaOutputPort.id, lightingUniverse)
-      );
-    });
-
-    if (
-      selectedOlaOutputPortId &&
-      !olaOutputPorts.some((olaOutputPort) => olaOutputPort.id === selectedOlaOutputPortId)
-    ) {
-      olaOutputPorts = [
-        new OlaPort({
-          id: selectedOlaOutputPortId,
-        }),
-        ...olaOutputPorts,
-      ];
+    if (address && !this.networkInterfaceList.some((networkInterface) => networkInterface.address === address)) {
+      return [new DmxNetworkInterface({ name: "?", address: address }), ...this.networkInterfaceList];
     }
 
-    return olaOutputPorts;
-  }
-
-  private isOlaOutputPortSelectedByOtherMapping(
-    olaOutputPortId: string,
-    currentLightingUniverse: LightingUniverse
-  ): boolean {
-    if (!olaOutputPortId) {
-      return false;
-    }
-
-    return this.settings.lightingUniverseList.some(
-      (lightingUniverse) =>
-        lightingUniverse !== currentLightingUniverse &&
-        (lightingUniverse.olaOutputPortId || "") === olaOutputPortId
-    );
-  }
-
-  getConflictingPlugins(olaPlugin: OlaPlugin) {
-    // only report activated plugins
-    let conflictingPlugins: OlaPlugin[] = [];
-    for (let pluginConflict of olaPlugin.conflictList) {
-      if (
-        this.settings.lightingOlaPluginList.some(
-          (plugin) => plugin.name === pluginConflict.name
-        )
-      ) {
-        conflictingPlugins.push(pluginConflict);
-      }
-    }
-    return conflictingPlugins;
+    return this.networkInterfaceList;
   }
 }

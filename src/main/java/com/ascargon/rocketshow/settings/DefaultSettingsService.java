@@ -1,8 +1,8 @@
 package com.ascargon.rocketshow.settings;
 
 import com.ascargon.rocketshow.api.RemoteDevice;
+import com.ascargon.rocketshow.lighting.LightingUniverse;
 import com.ascargon.rocketshow.audio.AudioBus;
-import com.ascargon.rocketshow.lighting.OlaPlugin;
 import com.ascargon.rocketshow.midi.*;
 import com.ascargon.rocketshow.scheduler.ScheduledComposition;
 import com.ascargon.rocketshow.util.*;
@@ -257,11 +257,9 @@ public class DefaultSettingsService implements SettingsService {
             settings.setAlsaBufferSize(5);
         }
 
-        if (settings.getLightingOlaPluginList().isEmpty()) {
-            OlaPlugin olaPlugin = new OlaPlugin();
-            olaPlugin.setId(1);
-            olaPlugin.setName("Dummy");
-            settings.getLightingOlaPluginList().add(olaPlugin);
+        // The universes of earlier releases, which sent through OLA
+        for (LightingUniverse lightingUniverse : settings.getLightingUniverseList()) {
+            lightingUniverse.migrateFromOla();
         }
 
         if (settings.getLoggingLevel() == null) {

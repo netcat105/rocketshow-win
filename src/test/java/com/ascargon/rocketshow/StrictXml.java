@@ -25,8 +25,13 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
  */
 public class StrictXml {
 
-    // The parts of the Raspberry Pi, which the Windows version doesn't have: their settings and actions are dropped
-    public final static Set<String> RASPBERRY_ELEMENTS = Set.of(
+    // The parts of the Raspberry Pi and of OLA, which the Windows version doesn't have: their settings and actions are
+    // dropped (the OLA universe is taken over, see LightingUniverseTest)
+    public final static Set<String> NOT_ON_WINDOWS = Set.of(
+            "lightingOlaPluginList",
+            "olaOutputPortId",
+            "olaOutputPortDevice",
+            "olaUniverseId",
             "actionSystem",
             "actionRaspberryGpio",
             "actionTriggerRaspberryGpioList",
@@ -103,7 +108,7 @@ public class StrictXml {
 
         Unmarshaller unmarshaller = JAXBContext.newInstance(type).createUnmarshaller();
         unmarshaller.setEventHandler(event -> {
-            if (filter.startedElement == null || !(ignoredElements.contains(filter.startedElement) || RASPBERRY_ELEMENTS.contains(filter.startedElement))) {
+            if (filter.startedElement == null || !(ignoredElements.contains(filter.startedElement) || NOT_ON_WINDOWS.contains(filter.startedElement))) {
                 problems.add(event.getMessage());
             }
 

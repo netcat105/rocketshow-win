@@ -1,6 +1,6 @@
 package com.ascargon.rocketshow.health;
 
-import com.ascargon.rocketshow.lighting.OlaService;
+import com.ascargon.rocketshow.lighting.DmxOutputService;
 import com.ascargon.rocketshow.update.VersionInfo;
 import com.ascargon.rocketshow.update.VersionService;
 import com.ascargon.rocketshow.util.*;
@@ -17,18 +17,18 @@ public class DefaultHealthService implements HealthService {
     private final static Logger logger = LoggerFactory.getLogger(DefaultHealthService.class);
 
     private final DiskSpaceService diskSpaceService;
-    private final OlaService olaService;
+    private final DmxOutputService dmxOutputService;
     private final ErrorLogService errorLogService;
     private final VersionService versionService;
 
     public DefaultHealthService(
             DiskSpaceService diskSpaceService,
-            OlaService olaService,
+            DmxOutputService dmxOutputService,
             ErrorLogService errorLogService,
             VersionService versionService
     ) {
         this.diskSpaceService = diskSpaceService;
-        this.olaService = olaService;
+        this.dmxOutputService = dmxOutputService;
         this.errorLogService = errorLogService;
         this.versionService = versionService;
     }
@@ -73,10 +73,10 @@ public class DefaultHealthService implements HealthService {
             addReason(healthStatus, "Could not check free disk space");
         }
 
-        String olaError = olaService.getHealthyError();
-        if (olaError != null) {
+        String dmxError = dmxOutputService.getHealthyError();
+        if (dmxError != null) {
             setDegraded(healthStatus);
-            addReason(healthStatus, olaError);
+            addReason(healthStatus, dmxError);
         }
 
         List<LogEvent> errorList = errorLogService.getLastLogs();

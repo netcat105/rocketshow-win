@@ -4,7 +4,6 @@ import { AudioBus } from "./audio-bus";
 import { MidiDevice } from "./midi-device";
 import { RemoteDevice } from "./remote-device";
 import { MidiMapping } from "./midi-mapping";
-import { OlaPlugin } from "./ola-plugin";
 import { ActionTriggerMidi } from "./action-trigger-midi";
 import { ActionTriggerMidiNoteOn } from "./action-trigger-midi-note-on";
 import { ActionTriggerMidiProgramChange } from "./action-trigger-midi-program-change";
@@ -36,7 +35,7 @@ export class Settings {
   actionTriggerMidiList: ActionTriggerMidi[] = [];
   midiMapping: MidiMapping;
   lightingSendDelayMillis: number;
-  lightingOlaPluginList: OlaPlugin[] = [];
+  dmxNetworkInterfaceAddress: string = "";
   lightingUniverseList: LightingUniverse[] = [];
   defaultComposition: string;
   scheduledCompositionList: ScheduledComposition[] = [];
@@ -124,13 +123,7 @@ export class Settings {
 
     this.lightingSendDelayMillis = data.lightingSendDelayMillis;
 
-    if (data.lightingOlaPluginList) {
-      this.lightingOlaPluginList = [];
-
-      for (let olaPlugin of data.lightingOlaPluginList) {
-        this.lightingOlaPluginList.push(new OlaPlugin(olaPlugin));
-      }
-    }
+    this.dmxNetworkInterfaceAddress = data.dmxNetworkInterfaceAddress || "";
 
     if (data.lightingUniverseList) {
       this.lightingUniverseList = [];

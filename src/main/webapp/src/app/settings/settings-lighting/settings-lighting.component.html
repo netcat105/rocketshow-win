@@ -4,59 +4,20 @@
 
 <div class="form-group row">
   <label class="col-lg-3 col-form-label">{{
-    "settings.lighting-ola-plugins" | translate
+    "settings.lighting-network-interface" | translate
     }}<i class="fa fa-question-circle-o text-muted ml-1" style="cursor: help;"
-      [popover]="'settings.help.lighting-ola-plugins' | translate" triggers="mouseenter:mouseleave" container="body"
+      [popover]="'settings.help.lighting-network-interface' | translate" triggers="mouseenter:mouseleave" container="body"
       placement="right" aria-hidden="true"></i></label>
   <div class="col-lg-9">
-    <div class="card border-secondary" style="max-height: 450px; overflow-y: auto">
-      <div class="card-body p-0">
-        @if (loading && !settings) {
-        <i class="fa fa-spinner fa-pulse fa-fw"></i>
-        }
-        @if (settings) {
-        <div class="list-group list-group-flush" [class.settings-lighting-saving]="savingOlaPlugins">
-          @for (olaPlugin of settings?.lightingOlaPluginList; track olaPlugin) {
-          <div class="list-group-item">
-            <div class="row">
-              <div class="col-auto flex-grow text-break-word col-auto my-auto pl-0">
-                <p class="mb-0">{{ olaPlugin.name }}</p>
-                @for (olaPlugin of getConflictingPlugins(olaPlugin); track olaPlugin) {
-                <p class="mb-0 text-danger">
-                  - Conflicts with {{ olaPlugin.name }}
-                </p>
-                }
-              </div>
-              <div class="col-auto my-auto">
-                <a class="btn btn-primary btn-sm float-right" [class.disabled]="savingOlaPlugins" href="#"
-                  role="button" (click)="!savingOlaPlugins && removeOlaPlugin(olaPlugin); (false)">
-                  <i class="fa fa-minus" aria-hidden="true"></i>
-                </a>
-              </div>
-            </div>
-          </div>
-          }
-        </div>
-        }
-      </div>
-    </div>
-    @if (settings) {
-    <div class="btn-group w-100">
-      <!-- Dropdown -->
-      <select class="custom-select" [(ngModel)]="selectedOlaPlugin" [disabled]="savingOlaPlugins">
-        @for (olaPlugin of availableOlaPluginList; track olaPlugin) {
-        <option [ngValue]="olaPlugin">
-          {{ olaPlugin.name }}
-        </option>
-        }
-      </select>
-      <!-- Add Button -->
-      <button (click)="addOlaPlugin()" type="button" class="btn btn-primary d-flex align-items-center"
-        [disabled]="savingOlaPlugins">
-        <i class="fa fa-plus pr-1" aria-hidden="true"></i> Add
-      </button>
-    </div>
-    }
+    <select class="custom-select" id="dmxNetworkInterface" [ngModel]="settings?.dmxNetworkInterfaceAddress || ''"
+      (ngModelChange)="settings.dmxNetworkInterfaceAddress = $event" [disabled]="!settings">
+      <option value="">{{ "settings.lighting-network-interface-auto" | translate }}</option>
+      @for (networkInterface of getNetworkInterfaceOptions(); track networkInterface.address) {
+      <option [value]="networkInterface.address">
+        {{ networkInterface.address }} - {{ networkInterface.name }}
+      </option>
+      }
+    </select>
   </div>
 </div>
 
@@ -85,35 +46,41 @@
               </div>
               <div class="col-auto flex-grow">
                 <div class="form-row mb-0">
-                  <div class="col-md-4 mb-2 mb-md-0">
+                  <div class="col-md-3 mb-2 mb-md-0">
                     <label class="small mb-1">{{ "settings.lighting-universe-name" | translate }}</label>
                     <input type="text" class="form-control" [(ngModel)]="lightingUniverse.name"
                       (change)="updateLightingUniverseList()" />
                   </div>
                   <div class="col-md-3 mb-2 mb-md-0">
-                    <label class="small mb-1">{{ "settings.lighting-ola-universe-id" | translate }}<i
+                    <label class="small mb-1">{{ "settings.lighting-protocol" | translate }}<i
                         class="fa fa-question-circle-o text-muted ml-1" style="cursor: help;"
-                        [popover]="'settings.help.lighting-ola-universe-id' | translate" triggers="mouseenter:mouseleave"
+                        [popover]="'settings.help.lighting-protocol' | translate" triggers="mouseenter:mouseleave"
                         container="body" placement="top" aria-hidden="true"></i></label>
-                    <input type="number" min="0" class="form-control"
-                      [(ngModel)]="lightingUniverse.olaUniverseId"
+                    <select class="custom-select lighting-universe-protocol" [ngModel]="lightingUniverse.protocol"
+                      (ngModelChange)="updateLightingUniverseProtocol(lightingUniverse, $event)">
+                      <option value="ARTNET">Art-Net</option>
+                      <option value="SACN">sACN (E1.31)</option>
+                    </select>
+                  </div>
+                  <div class="col-md-2 mb-2 mb-md-0">
+                    <label class="small mb-1">{{ "settings.lighting-universe-number" | translate }}<i
+                        class="fa fa-question-circle-o text-muted ml-1" style="cursor: help;"
+                        [popover]="'settings.help.lighting-universe-number' | translate" triggers="mouseenter:mouseleave"
+                        container="body" placement="top" aria-hidden="true"></i></label>
+                    <input type="number" class="form-control lighting-universe-number"
+                      [min]="getMinUniverseId(lightingUniverse)" [max]="getMaxUniverseId(lightingUniverse)"
+                      [(ngModel)]="lightingUniverse.universeId"
                       (change)="updateLightingUniverseList()" />
                   </div>
-                  <div class="col-md-5 mb-2 mb-md-0">
-                    <label class="small mb-1">{{ "settings.lighting-ola-output-port" | translate }}<i
+                  <div class="col-md-4 mb-2 mb-md-0">
+                    <label class="small mb-1">{{ "settings.lighting-destination" | translate }}<i
                         class="fa fa-question-circle-o text-muted ml-1" style="cursor: help;"
-                        [popover]="'settings.help.lighting-ola-output-port' | translate" triggers="mouseenter:mouseleave"
+                        [popover]="'settings.help.lighting-destination' | translate" triggers="mouseenter:mouseleave"
                         container="body" placement="top" aria-hidden="true"></i></label>
-                    <select class="custom-select" [ngModel]="lightingUniverse.olaOutputPortId"
-                      (ngModelChange)="updateLightingUniversePort(lightingUniverse, $event)">
-                      <option value="">{{ "settings.lighting-ola-output-port-none" | translate }}</option>
-                      @for (olaOutputPort of getOlaOutputPortsForMapping(lightingUniverse); track olaOutputPort.id)
-                      {
-                      <option [value]="olaOutputPort.id">
-                        {{ olaOutputPort.displayName }}
-                      </option>
-                      }
-                    </select>
+                    <input type="text" class="form-control lighting-universe-destination"
+                      [(ngModel)]="lightingUniverse.destination"
+                      [placeholder]="(lightingUniverse.protocol === 'SACN' ? 'settings.lighting-destination-multicast' : 'settings.lighting-destination-broadcast') | translate"
+                      (change)="updateLightingUniverseList()" />
                   </div>
                 </div>
               </div>
@@ -179,16 +146,5 @@
         {{ "settings.designer-live-preview-enable" | translate }}
       </label>
     </div>
-  </div>
-</div>
-
-<div class="form-group row">
-  <label class="col-lg-3 col-form-label">{{
-    "settings.lighting-console" | translate
-    }}</label>
-  <div class="col-lg-9 d-flex flex-column">
-    <a class="my-auto" href="/" onclick="javascript:event.target.port=9090" target="_blank">
-      <i class="fa fa-external-link"></i>
-      {{ "settings.lighting-console-open" | translate }}</a>
   </div>
 </div>

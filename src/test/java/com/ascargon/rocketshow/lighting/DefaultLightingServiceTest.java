@@ -1,11 +1,7 @@
 package com.ascargon.rocketshow.lighting;
 
-import com.ascargon.rocketshow.settings.Capabilities;
-import com.ascargon.rocketshow.settings.CapabilitiesService;
 import com.ascargon.rocketshow.settings.Settings;
 import com.ascargon.rocketshow.settings.SettingsService;
-import com.ascargon.rocketshow.util.OperatingSystemInformation;
-import com.ascargon.rocketshow.util.OperatingSystemInformationService;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -23,14 +19,20 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.never;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.argThat;
 
 /**
- * Mixing the DMX values of everything playing (compositions, the designer, MIDI) into the universes sent to OLA.
+ * Mixing the DMX values of everything playing (compositions, the designer, MIDI) into the universes sent with Art-Net or
+ * sACN.
  */
 class DefaultLightingServiceTest {
 
     private final Settings settings = new Settings();
     private final ActivityNotificationLightingService activityNotificationLightingService = mock(ActivityNotificationLightingService.class);
+    private final DmxOutputService dmxOutputService = mock(DmxOutputService.class);
 
     // The mixed values of all universes, as sent to the monitor of the web app
     private final BlockingQueue<HashMap<Integer, Integer>> sentUniverses = new LinkedBlockingQueue<>();
@@ -44,19 +46,13 @@ class DefaultLightingServiceTest {
         settings.setLightingSendDelayMillis(10);
         settings.setEnableMonitor(true);
 
-        OperatingSystemInformationService operatingSystemInformationService = mock(OperatingSystemInformationService.class);
-        when(operatingSystemInformationService.getOperatingSystemInformation()).thenReturn(new OperatingSystemInformation());
-
         doAnswer(invocation -> {
             LightingUniverseState activityUniverse = invocation.getArgument(0);
             sentUniverses.add(new HashMap<>(activityUniverse.getUniverse()));
             return null;
         }).when(activityNotificationLightingService).notifyClients(any());
 
-        CapabilitiesService capabilitiesService = mock(CapabilitiesService.class);
-        when(capabilitiesService.getCapabilities()).thenReturn(new Capabilities());
-
-        lightingService = new DefaultLightingService(capabilitiesService, activityNotificationLightingService, settingsService, operatingSystemInformationService);
+        lightingService = new DefaultLightingService(activityNotificationLightingService, settingsService, dmxOutputService);
     }
 
     @AfterEach
@@ -186,6 +182,21 @@ class DefaultLightingServiceTest {
         composition.getUniverse().put(0, 0);
         lightingService.send();
         assertEquals(0, nextSentUniverse().get(0));
+    }
+
+    @Test
+    void sendsEachUniverseWithANumberToTheNetwork() throws Exception {
+        LightingUniverse stage = universe("Stage");
+        stage.setUniverseId(1);
+        LightingUniverse unnumbered = universe("Front");
+        settings.getLightingUniverseList().addAll(List.of(stage, unnumbered));
+
+        lightingService.addLightingUniverse(state("Stage", null, 3, 99));
+        lightingService.send();
+        nextSentUniverse();
+
+        verify(dmxOutputService).send(eq(stage), argThat(values -> values[3] == 99));
+        verify(dmxOutputService, never()).send(eq(unnumbered), any());
     }
 
     @Test

@@ -4,7 +4,6 @@ import com.ascargon.rocketshow.api.RemoteDevice;
 import com.ascargon.rocketshow.audio.AudioBus;
 import com.ascargon.rocketshow.audio.AudioDevice;
 import com.ascargon.rocketshow.lighting.LightingUniverse;
-import com.ascargon.rocketshow.lighting.OlaPlugin;
 import com.ascargon.rocketshow.midi.*;
 import com.ascargon.rocketshow.scheduler.ScheduledComposition;
 import com.fasterxml.jackson.annotation.JsonIgnore;
@@ -108,10 +107,10 @@ public class Settings {
     // To set a delay on lighting events coming from MIDI, use offsetMillisMidi (or the offset on the composition file).
     private Integer lightingSendDelayMillis;
 
-    // The active OLA plugin
-    private List<OlaPlugin> lightingOlaPluginList = new ArrayList<>();
+    // The local IPv4 address of the network adapter to send Art-Net and sACN from. Empty: chosen by Windows.
+    private String dmxNetworkInterfaceAddress;
 
-    // Logical lighting universes mapped to OLA universes and output ports
+    // The lighting universes, each sent with Art-Net or sACN
     private List<LightingUniverse> lightingUniverseList = new ArrayList<>();
 
     // Global play offset on file types
@@ -216,12 +215,6 @@ public class Settings {
     @XmlElementWrapper(name = "apiKeyList")
     public List<ApiKey> getApiKeyList() {
         return apiKeyList;
-    }
-
-    @XmlElement(name = "lightingOlaPlugin")
-    @XmlElementWrapper(name = "lightingOlaPluginList")
-    public List<OlaPlugin> getLightingOlaPluginList() {
-        return lightingOlaPluginList;
     }
 
     @XmlElement(name = "lightingUniverse")

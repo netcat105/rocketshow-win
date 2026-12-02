@@ -8,8 +8,7 @@ import { map } from "rxjs/operators";
 import { Settings } from "./../models/settings";
 import { Injectable } from "@angular/core";
 import { Language } from "../models/language";
-import { OlaPlugin } from "../models/ola-plugin";
-import { OlaPort } from "../models/ola-port";
+import { DmxNetworkInterface } from "../models/dmx-network-interface";
 import { LightingUniverse } from "../models/lighting-universe";
 import { UuidService } from "./uuid.service";
 
@@ -121,13 +120,6 @@ export class SettingsService {
     }
   }
 
-  updateLightingOlaPlugins(olaPluginList: OlaPlugin[]): Observable<Object> {
-    return this.http.post(
-      "system/settings-lighting-ola-plugins",
-      JSON.stringify(olaPluginList)
-    );
-  }
-
   updateLightingUniverses(lightingUniverseList: LightingUniverse[]): Observable<Object> {
     return this.http.post(
       "system/settings-lighting-universes",
@@ -171,30 +163,10 @@ export class SettingsService {
     );
   }
 
-  getOlaPluginList(): Observable<OlaPlugin[]> {
-    return this.http.get("lighting/ola-plugins").pipe(
+  getNetworkInterfaceList(): Observable<DmxNetworkInterface[]> {
+    return this.http.get("lighting/network-interfaces").pipe(
       map((response: Array<Object>) => {
-        let olaPluginList: OlaPlugin[] = [];
-
-        for (let olaPlugin of response) {
-          olaPluginList.push(new OlaPlugin(olaPlugin));
-        }
-
-        return olaPluginList;
-      })
-    );
-  }
-
-  getOlaOutputPortList(): Observable<OlaPort[]> {
-    return this.http.get("lighting/ola-output-ports").pipe(
-      map((response: Array<Object>) => {
-        let olaPortList: OlaPort[] = [];
-
-        for (let olaPort of response) {
-          olaPortList.push(new OlaPort(olaPort));
-        }
-
-        return olaPortList;
+        return response.map((data) => new DmxNetworkInterface(data));
       })
     );
   }

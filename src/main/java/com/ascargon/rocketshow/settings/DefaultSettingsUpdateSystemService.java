@@ -219,10 +219,9 @@ public class DefaultSettingsUpdateSystemService implements SettingsUpdateSystemS
         }
 
         try {
-            lightingService.enablePlugins(settings.getLightingOlaPluginList());
             lightingService.initializeUniverses();
         } catch (Exception e) {
-            logger.error("Could not activate the OLA plugin", e);
+            logger.error("Could not update the lighting system settings", e);
         }
     }
 

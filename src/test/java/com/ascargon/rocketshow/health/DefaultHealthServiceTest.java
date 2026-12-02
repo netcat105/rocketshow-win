@@ -1,6 +1,6 @@
 package com.ascargon.rocketshow.health;
 
-import com.ascargon.rocketshow.lighting.OlaService;
+import com.ascargon.rocketshow.lighting.DmxOutputService;
 import com.ascargon.rocketshow.update.VersionInfo;
 import com.ascargon.rocketshow.update.VersionService;
 import com.ascargon.rocketshow.util.DiskSpace;
@@ -22,7 +22,7 @@ class DefaultHealthServiceTest {
 
     @BeforeEach
     void setUp() throws Exception {
-        OlaService olaService = mock(OlaService.class);
+        DmxOutputService dmxOutputService = mock(DmxOutputService.class);
         ErrorLogService errorLogService = mock(ErrorLogService.class);
         VersionService versionService = mock(VersionService.class);
 
@@ -34,7 +34,7 @@ class DefaultHealthServiceTest {
         when(diskSpaceService.get()).thenReturn(diskSpace);
         when(errorLogService.getLastLogs()).thenReturn(List.of());
 
-        healthService = new DefaultHealthService(diskSpaceService, olaService, errorLogService, versionService);
+        healthService = new DefaultHealthService(diskSpaceService, dmxOutputService, errorLogService, versionService);
     }
 
     @Test
