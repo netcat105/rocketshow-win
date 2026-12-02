@@ -1,13 +1,63 @@
-# Rocket Show
+# Rocket Show for Windows
 
-Rocket Show is a system to automate and play shows including audio, video, lighting (e.g. DMX) and MIDI on Raspberry Pi
-devices.
+Rocket Show is a system to automate and play shows including audio, video, lighting (DMX over Art-Net or sACN) and
+MIDI. This fork runs natively on Windows 11 (x64) instead of a Raspberry Pi.
 
-Check our website: https://rocketshow.net
+Check the website of the original project: https://rocketshow.net
 
 ## Usage
 
-Refer to [the docs](./docs/index.md) to find out how to use Rocket Show.
+### Install
+
+1. Install Java 21 or newer, e.g. Temurin from https://adoptium.net
+2. Install the GStreamer runtime for **MSVC 64 bit** from https://gstreamer.freedesktop.org/download/ (the *Complete*
+   installation). It plays the audio and the video.
+3. Unpack the distribution (`rocketshow.jar`, `designer_template.json`, `start.bat`) into any folder, e.g.
+   `C:\RocketShow`.
+4. Double-click `start.bat`. It starts Rocket Show and opens http://localhost:8080 in the browser. Closing the window
+   stops Rocket Show.
+
+Rocket Show keeps its data (settings, compositions, sets, media, designer projects, logs) in `Documents\RocketShow`.
+Start it with `start.bat -Drocketshow.directory=D:\Show` to use another folder. Other devices on the network reach it
+on `http://<name of the PC>:8080` (allow Java in the Windows firewall when asked).
+
+### What a new installation starts with
+
+- **Twelve Lights**: a composition with its music and a designer project of 12 fixtures of 3 kinds (4 moving heads,
+  4 RGBW PARs, 4 blinders): washes, a color chase, circling heads, blinder hits and a strobe.
+- **Neon Drive**: a composition with 18 fixtures on 4 tracks of the designer, with markers for its parts, chases over
+  the fixtures, fans of colors, a floor flashing on the kick, sweeps and circles of the heads, risers and strobes.
+- The set **Examples** with both of them.
+- The lighting universe **Stage**: Art-Net universe 0, sent to the broadcast address of the network.
+
+The examples are installed on the first start only: what you delete stays deleted. The music of the examples is
+synthesized by `testing/examples/make_example_audio.py`, the projects are made by
+`testing/examples/make_example_projects.py`.
+
+### Audio
+
+The audio buses play on the devices Windows has (WASAPI). Choose the device of each bus in the settings
+(*Audio*). *Windows default output* follows the default device of Windows.
+
+### Video
+
+Videos play fullscreen (Direct3D 11) on the monitor chosen in the settings (*Video*), in a window without frame that
+never takes the focus. Without a choice, they play on the primary monitor.
+
+### Lighting
+
+The universes are sent with Art-Net (UDP port 6454) or sACN (E1.31, UDP port 5568), chosen per universe in the settings
+(*Lighting*): to the broadcast (Art-Net) or the multicast group (sACN) of the network, or to the IP address of a node.
+Choose the network adapter, if the PC has several. The values are sent again about every second, so the nodes keep them.
+
+### MIDI
+
+The MIDI devices of Windows (USB interfaces, virtual ports like loopMIDI, ...) are listed in the settings (*MIDI*).
+
+### Documentation
+
+Refer to [the docs](./docs/index.md) to find out how to use Rocket Show. Parts of them still describe the Raspberry
+Pi of the original project.
 
 ## Development
 
@@ -43,62 +93,29 @@ hardware-in-the-loop rig) and the open todos.
 
 While developing the web app, it might be convenient to start an Angular server:
 
-1. Add this entry to your hosts file (e.g. /etc/hosts on the Mac) to connect to a rocketshow.local server: `127.0.0.1 app.rocketshow.local`. If you connect to another device not behind mDNS rocketshow.local, you need to add the IP with rocketshow.local as well.
+1. Add this entry to your hosts file (`C:\Windows\System32\drivers\etc\hosts`) to connect to a rocketshow.local server: `127.0.0.1 app.rocketshow.local`. If you connect to another device not behind mDNS rocketshow.local, you need to add the IP with rocketshow.local as well.
 2. Install npm packages (force required because some dependency conflicts): `cd src/main/webapp && npm install --force`
 3. Start the server with a local backend `npx serve` or a device backend `ng serve --host app.rocketshow.local --port 4200`
 4. Open the web application: http://localhost:4200
 
-On the Mac, Gstreamer and OLA can be installed using Homebrew:
-
 ### Debugging
 
-To debug Gstreamer issues, export GST_DEBUG before starting the server:
+Set GST_DEBUG before starting to debug GStreamer, e.g. in the window of `start.bat`:
 
-```shell
-export GST_DEBUG=3
+```bat
+set GST_DEBUG=3
+java -jar rocketshow.jar
 ```
 
-Pipelines can be tested using gst-launch-1.0. E.g.:
+Pipelines can be tested with gst-launch-1.0 of the GStreamer installation:
 
-```shell
-gst-launch-1.0 videotestsrc ! videoconvert ! autovideosink
-gst-launch-1.0 uridecodebin uri=file:///opt/rocketshow/media/video/clouds.mp4 ! queue ! kmssink
-gst-launch-1.0 uridecodebin uri=file:///opt/rocketshow/media/audio/head_smashed_far_away.wav ! audioconvert ! audioresample ! "audio/x-raw,rate=44100" ! alsasink device=rocketshow
+```bat
+gst-launch-1.0 videotestsrc ! videoconvert ! d3d11videosink
+gst-launch-1.0 playbin uri=file:///C:/Users/me/Documents/RocketShow/media/audio/neon_drive.mp3
+gst-device-monitor-1.0 Audio/Sink
 ```
 
-To test audio playback with alsa:
-
-```shell
-aplay -D rocketshow /opt/rocketshow/media/audio/head_smashed_far_away.wav
-```
-
-```shell
-brew install gstreamer
-brew install gst-plugins-base
-brew install gst-plugins-good
-brew install gst-plugins-bad
-brew install gst-plugins-ugly
-brew install ola
-```
-
-A few testpipelines for Mac:
-
-```shell
-gst-launch-1.0 videotestsrc ! videoconvert ! osxvideosink
-gst-launch-1.0 uridecodebin uri=file:///opt/rocketshow/media/video/clouds.mp4 ! queue ! osxaudiosink
-```
-
-Launch the OLA daemon on Mac:
-
-```shell
-olad
-```
-
-Launch Rocket Show on the mac:
-
-```shell
-./start.sh
-```
+The log is in `Documents\RocketShow\log`.
 
 ### Health check and system test
 
@@ -106,79 +123,16 @@ Use the following HTTP endpoint to check the health (available without security)
 
 Use the following HTTP endpoint to run some system tests (available without security, as long as the initial setup is not yet completed): `POST /api/system/test`
 
-### Build OLA
-
-To build the OLA Client jar required by Rocket Show, follow these steps on a mac:
-
-```
-# install protobuf 21 (newer versions of protobuf don't work by OCT 2024, because of too old cpp versions used in dependencies, see https://github.com/protocolbuffers/protobuf/issues/12393)
-brew install protobuf@21 autoconf automake libtool cppunit
-
-echo 'export PATH="/opt/homebrew/opt/protobuf@21/bin:$PATH"' >> ~/.zshrc
-export LDFLAGS="-L/opt/homebrew/opt/protobuf@21/lib"                
-export CPPFLAGS="-I/opt/homebrew/opt/protobuf@21/include"
-export PKG_CONFIG_PATH="/opt/homebrew/opt/protobuf@21/lib/pkgconfig"
-
-autoreconf -i
-./configure --enable-java-libs
-make -j$(nproc)
-```
-
 ## Deployment
 
-### Raspberry Pi Image building
+The CI (`.github/workflows/ci.yml`) builds the distribution for Windows (artifact `rocketshow-windows`: the jar,
+`designer_template.json` and `start.bat`) and starts it on Windows with the GStreamer runtime. To build it yourself:
 
-Building is recommended on a Raspberry Pi device with enough storage. Steps to follow:
-
-- Build the application (see [Build](#build))
-- Switch to user `root`:
-
-````shell
-sudo su - root
-````
-
-- Update apt:
-
-````shell
-apt-get update
-````
-
-- Prepare the environment according to [https://github.com/RPi-distro/pi-gen](pi-gen Readme) (e.g. install the required
-  dependencies)
-- Copy these files to `/root/` on the build server:
-  - `rocketshow.jar` (the application built above)
-  - `dist/install/build-community.sh`
-  - `dist/install/raspbian-community.sh`
-  - `dist/install/black.jpg`
-  - `designer_template.json` (from `dist/designer_template.json`)
-  - Tar gz `dist/defaults` and copy `defaults.tar.gz` to `/root/` on the build server
-- Make the scripts executable
-
-````shell
-chmod +x /root/build-community.sh /root/raspbian-community.sh
-````
-
-- Change into a directory with enough free space and run the build script (might take about 45 minutes):
-
-````shell
-bash /root/build-community.sh
-````
-
-- Grab the image ZIP `<date>-RocketShow-community.zip` in directory `/root`
-
-The image is built in the `build` subdirectory of the current directory.
-
-#### Optional
-
-- Copy dist/install/*.sh scripts to rocketshow.net/install/script/*.sh, if updated
-- Copy dist/before.sh, dist/after.sh to rocketshow.net/update/xy.sh, if updated
-- Copy the new complete image to rocketshow.net/install/images and change the file latest.php to link the new version
-- Copy seed directory directory.tar.gz to rocketshow.net/install, if updated
-
-### Application
-
-The built application should be uploaded to rocketshow.net/update and be named "rocketshow.jar". The file "
-currentversion2.xml" can be modified accordingly.
+```shell
+./mvnw clean package -DskipTests
+mkdir -p target/windows/RocketShow
+cp target/rocketshow.jar dist/designer_template.json dist/start.bat target/windows/RocketShow/
+```
 
 ## Code structure
 
@@ -224,7 +178,9 @@ uridecodebin
 (-> level)
 -> queue
 -> volume
--> alsasink
+-> audioconvert
+-> audioresample
+-> wasapi2sink (wasapisink, if missing)
 ```
 
 ##### Composition
@@ -235,33 +191,18 @@ Handling the composition and the composition player.
 
 Rocket Show specific calls to the native Gstreamer C api.
 
-##### Image
-
-Handling the image displaying.
-
 ##### Lighting
 
-Responsible for the connection of Rocket Show to the Open Lighting Architecture to control connected lighting
-interfaces. Services for designer project playback also lies here.
+Sends the universes with Art-Net or sACN to the nodes on the network (`DmxOutputService`, `ArtNetPacket`,
+`SacnPacket`). Services for designer project playback also lie here.
 
 The designer projects are played by the lighting engine shared with the designer (`Rocket-Show/lighting-engine`),
 loaded as WebAssembly (`lighting/engine`): `lighting/designer` keeps the projects, migrates the old ones and hands the
 engine what plays. See [docs/lighting-engine.md](./docs/lighting-engine.md).
 
-The sources of the inluded jar file with the OLA client are copied from an archive into ola-java-client-src.
-
 ##### MIDI
 
 MIDI input, output routing and mapping.
-
-##### Raspberry
-
-Raspberry Pi specific services (e.g. GPIO triggers). Check the Raspberry Pi GPIO state like this:
-```shell
-gpioget -c gpiochip0 24
-```
-
-Where active = high and inactive = low.
 
 ##### Scheduler
 
@@ -271,7 +212,11 @@ compositions are stored in the settings and are planned again as soon as they ar
 
 ##### Util
 
-Various utilities used across the project.
+Various utilities used across the project, e.g. `AppDirectories` (the data folder in `Documents\RocketShow`).
+
+##### Video
+
+The monitors of Windows and the window the videos play in (`VideoWindow`, `DisplayService`).
 
 ### Web app
 

@@ -129,6 +129,15 @@ try {
     await page.waitForURL(/#\/play/);
   });
 
+  await step('Find the examples of a new unit', async () => {
+    await page.goto(`${baseUrl}/#/editor`);
+    await page.locator('#compositions-tab').click();
+    await page.locator('#compositions .list-group-item', { hasText: 'Twelve Lights' }).first().waitFor();
+    await page.locator('#compositions .list-group-item', { hasText: 'Neon Drive' }).first().waitFor();
+    await page.locator('#media-tab').click();
+    await page.locator('#media').getByText('neon_drive.mp3').waitFor();
+  });
+
   await step('Upload a media file', async () => {
     await page.goto(`${baseUrl}/#/editor`);
     await page.locator('#media-tab').click();

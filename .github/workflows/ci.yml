@@ -137,6 +137,70 @@ jobs:
           name: rocketshow-jar
           path: target/rocketshow.jar
           retention-days: 14
+      - name: Put together the distribution for Windows
+        # Unpacked into any folder, start.bat starts it (see README.md)
+        run: |
+          mkdir -p target/windows/RocketShow
+          cp target/rocketshow.jar dist/designer_template.json dist/start.bat target/windows/RocketShow/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rocketshow-windows
+          path: target/windows
+          retention-days: 30
+
+  windows:
+    name: Start on Windows
+    needs: build
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: windows-latest
+    steps:
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: actions/download-artifact@v4
+        with:
+          name: rocketshow-windows
+          path: ${{ runner.temp }}
+      - name: Install the GStreamer runtime
+        shell: pwsh
+        run: |
+          $version = '1.24.12'
+          $msi = "$env:RUNNER_TEMP\gstreamer.msi"
+          Invoke-WebRequest -UseBasicParsing -OutFile $msi "https://gstreamer.freedesktop.org/data/pkg/windows/$version/msvc/gstreamer-1.0-msvc-x86_64-$version.msi"
+          Start-Process msiexec -Wait -ArgumentList '/i', $msi, '/qn', 'ADDLOCAL=ALL'
+          Test-Path "$env:ProgramFiles\gstreamer\1.0\msvc_x86_64\bin\gstreamer-1.0-0.dll"
+      - name: Start a new unit
+        shell: pwsh
+        working-directory: ${{ runner.temp }}/RocketShow
+        run: |
+          $env:PATH = "$env:ProgramFiles\gstreamer\1.0\msvc_x86_64\bin;$env:PATH"
+          Start-Process java -ArgumentList '-jar', 'rocketshow.jar' -RedirectStandardOutput rocketshow.log -RedirectStandardError rocketshow-error.log
+          for ($i = 0; $i -lt 120; $i++) {
+            try { Invoke-WebRequest -UseBasicParsing -TimeoutSec 2 http://localhost:8080/api/system/health | Out-Null; exit 0 } catch { Start-Sleep -Seconds 1 }
+          }
+          Get-Content rocketshow.log, rocketshow-error.log
+          exit 1
+      - name: Check the unit
+        shell: pwsh
+        working-directory: ${{ runner.temp }}/RocketShow
+        run: |
+          $data = Join-Path $env:USERPROFILE 'Documents\RocketShow'
+          foreach ($file in 'settings.xml', 'compositions\Neon Drive.xml', 'designer\Twelve Lights.json', 'media\audio\neon_drive.mp3') {
+            if (-not (Test-Path (Join-Path $data $file))) { Get-Content rocketshow.log; throw "Missing in the data folder: $file" }
+          }
+          if (Select-String -Path rocketshow.log -Pattern 'Could not initialize Gstreamer') { Get-Content rocketshow.log; throw 'GStreamer did not start' }
+          Invoke-WebRequest -UseBasicParsing http://localhost:8080/ | Out-Null
+      - name: Collect the log of the unit
+        if: always()
+        shell: pwsh
+        run: Copy-Item "${{ runner.temp }}\RocketShow\*.log" "${{ runner.temp }}\" -ErrorAction SilentlyContinue
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows-log
+          path: ${{ runner.temp }}/*.log
+          retention-days: 14
 
   smoke:
     name: Web app smoke test
@@ -163,7 +227,7 @@ jobs:
       - name: Start a new unit
         working-directory: ${{ runner.temp }}/unit
         run: |
-          # Installed next to the app on a unit, like by dist/install
+          # Next to the app, like in the distribution for Windows
           cp "$GITHUB_WORKSPACE/dist/designer_template.json" .
           nohup java -jar rocketshow.jar > rocketshow.log 2>&1 &
           for i in $(seq 1 90); do
