@@ -144,14 +144,9 @@ public class Settings {
     private AudioDevice audioDevice;
 
     private Integer audioRate;
-    private Integer alsaPeriodSize;
-    private Integer alsaBufferSize;
-    private Integer alsaPeriodTime;
     private List<AudioBus> audioBusList = new ArrayList<>();
-    // Whether the display switches to the mode with the width and height of each video before it plays, instead of
-    // showing the video scaled in the mode the display is in (force-modesetting of kmssink). A video needs a size the
-    // display offers then.
-    private boolean videoForceModesetting = false;
+    // The monitor of Windows the videos show on (e.g. \\.\DISPLAY2). Empty: the primary one.
+    private String videoDisplay;
 
     private Boolean enableMonitor;
     private Integer designerFrequencyHertz;

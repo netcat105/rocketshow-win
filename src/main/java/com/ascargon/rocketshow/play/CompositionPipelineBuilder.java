@@ -3,6 +3,7 @@ package com.ascargon.rocketshow.play;
 import com.ascargon.rocketshow.audio.AudioAnalysisService;
 import com.ascargon.rocketshow.audio.ActivityNotificationAudioService;
 import com.ascargon.rocketshow.audio.AudioBus;
+import com.ascargon.rocketshow.gstreamer.FileUri;
 import com.ascargon.rocketshow.audio.AudioCompositionFile;
 import com.ascargon.rocketshow.audio.AudioDevice;
 import com.ascargon.rocketshow.audio.AudioService;
@@ -16,11 +17,12 @@ import com.ascargon.rocketshow.settings.CapabilitiesService;
 import com.ascargon.rocketshow.settings.SettingsService;
 import com.ascargon.rocketshow.util.OperatingSystemInformation;
 import com.ascargon.rocketshow.util.OperatingSystemInformationService;
-import com.ascargon.rocketshow.video.HdmiService;
+import com.ascargon.rocketshow.video.DisplayService;
 import com.ascargon.rocketshow.video.VideoCompositionFile;
 import org.freedesktop.gstreamer.*;
 import org.freedesktop.gstreamer.elements.AppSink;
 import org.freedesktop.gstreamer.elements.BaseSink;
+import org.freedesktop.gstreamer.interfaces.VideoOverlay;
 import org.freedesktop.gstreamer.elements.PlayBin;
 import org.freedesktop.gstreamer.elements.URIDecodeBin;
 import org.freedesktop.gstreamer.lowlevel.GType;
@@ -65,7 +67,7 @@ public class CompositionPipelineBuilder {
     private final OperatingSystemInformationService operatingSystemInformationService;
     private final AudioService audioService;
     private final MidiRouterFactory midiRouterFactory;
-    private final HdmiService hdmiService;
+    private final DisplayService displayService;
     private final AudioAnalysisService audioAnalysisService;
 
     // the names the level of the monitor and the analysis of the pixel effects start with, which tell their messages
@@ -85,9 +87,9 @@ public class CompositionPipelineBuilder {
             OperatingSystemInformationService operatingSystemInformationService,
             AudioService audioService,
             MidiRouterFactory midiRouterFactory,
-            HdmiService hdmiService
+            DisplayService displayService
     ) {
-        this(settingsService, capabilitiesService, activityNotificationAudioService, activityNotificationMidiService, operatingSystemInformationService, audioService, midiRouterFactory, hdmiService, new AudioAnalysisService());
+        this(settingsService, capabilitiesService, activityNotificationAudioService, activityNotificationMidiService, operatingSystemInformationService, audioService, midiRouterFactory, displayService, new AudioAnalysisService());
     }
 
     @Autowired
@@ -99,7 +101,7 @@ public class CompositionPipelineBuilder {
             OperatingSystemInformationService operatingSystemInformationService,
             AudioService audioService,
             MidiRouterFactory midiRouterFactory,
-            HdmiService hdmiService,
+            DisplayService displayService,
             AudioAnalysisService audioAnalysisService
     ) {
         this.audioAnalysisService = audioAnalysisService;
@@ -110,7 +112,7 @@ public class CompositionPipelineBuilder {
         this.operatingSystemInformationService = operatingSystemInformationService;
         this.audioService = audioService;
         this.midiRouterFactory = midiRouterFactory;
-        this.hdmiService = hdmiService;
+        this.displayService = displayService;
     }
 
     /**
@@ -318,24 +320,32 @@ public class CompositionPipelineBuilder {
         }
     }
 
-    // Package visible for the tests, which watch the video instead of a screen
+    // The sink of the videos: Direct3D 11, drawing into the black window over the monitor of the settings. Package
+    // visible for the tests, which watch the video instead of a screen.
     Element getGstVideoSink() {
-        if (OperatingSystemInformation.Type.OS_X.equals(operatingSystemInformationService.getOperatingSystemInformation().getType())) {
-            return ElementFactory.make("osxvideosink", "osxvideosink");
+        if (ElementFactory.find("d3d11videosink") == null) {
+            // Not on Windows, e.g. while developing
+            return ElementFactory.make("autovideosink", "videosink");
         }
-        Element kmssink = ElementFactory.make("kmssink", "kmssink");
-        kmssink.set("driver-name", "vc4");
-        return kmssink;
+
+        Element sink = ElementFactory.make("d3d11videosink", "videosink");
+        sink.set("force-aspect-ratio", true);
+
+        long windowHandle = displayService.showVideoWindow();
+        if (windowHandle != 0) {
+            VideoOverlay.wrap(sink).setWindowHandle(windowHandle);
+        } else {
+            // Its own window over the primary monitor
+            sink.set("fullscreen-toggle-mode", 2 /* property */);
+            sink.set("fullscreen", true);
+        }
+
+        return sink;
     }
 
-    // If set, kmssink switches the display to the mode with the width and height of the video, also when the display
-    // already shows a mode. Otherwise it only does when the display shows none, and shows the video scaled into the
-    // mode. Only for the videos of compositions: the video of the self-test has a size no display offers. Package
-    // visible for the tests.
-    void setDisplayMode(Element videoSink) {
-        if (settingsService.getSettings().isVideoForceModesetting() && "kmssink".equals(videoSink.getFactory().getName())) {
-            videoSink.set("force-modesetting", true);
-        }
+    // A composition stopped, e.g. to hide the video window again
+    void videoStopped() {
+        displayService.videoStopped();
     }
 
     private int getAudioBusStartChannel(AudioBus audioBus) {
@@ -426,7 +436,7 @@ public class CompositionPipelineBuilder {
         // See http://gstreamer-devel.966125.n4.nabble.com/OpenGL-renderer-window-td4686092.html
 
         URIDecodeBin videoSource = (URIDecodeBin) ElementFactory.make("uridecodebin", "videouridecodebin" + index);
-        videoSource.set("uri", "file://" + settingsService.getSettings().getBasePath() + settingsService.getSettings().getMediaPath() + File.separator + settingsService.getSettings().getVideoPath() + File.separator + videoCompositionFile.getName());
+        videoSource.set("uri", FileUri.of(settingsService.getSettings().getBasePath() + settingsService.getSettings().getMediaPath() + File.separator + settingsService.getSettings().getVideoPath() + File.separator + videoCompositionFile.getName()));
 
         Element videoQueue = ElementFactory.make("queue", "videoqueue" + index);
         Element videoConvert = ElementFactory.make("videoconvert", "videoconvert" + index);
@@ -441,21 +451,20 @@ public class CompositionPipelineBuilder {
             if (name.startsWith("video/x-raw")) {
                 ctx.link(element, pad, videoQueue.getSinkPads().get(0));
             } else if (name.startsWith("audio/x-raw")) {
-                // TODO where should the audio go to? hdmisink not available in Debian Buster anymore.
+                // The sound of a video is not played: the audio files of the composition are
             }
         });
         target.add(videoSource);
         target.add(videoQueue);
         target.add(videoConvert);
 
-        Element kmssink = getGstVideoSink();
-        kmssink.set("sync", true);
-        setDisplayMode(kmssink);
-        target.add(kmssink);
+        Element videoSink = getGstVideoSink();
+        videoSink.set("sync", true);
+        target.add(videoSink);
 
         videoSource.link(videoQueue);
         videoQueue.link(videoConvert);
-        videoConvert.link(kmssink);
+        videoConvert.link(videoSink);
     }
 
     private void addMidiToPipeline(MidiCompositionFile midiCompositionFile, Pipeline target, int index, CompositionPipeline ctx) {
@@ -522,7 +531,7 @@ public class CompositionPipelineBuilder {
         }
 
         URIDecodeBin audioSource = (URIDecodeBin) ElementFactory.make("uridecodebin", "audiouridecodebin" + index);
-        audioSource.set("uri", "file://" + settingsService.getSettings().getBasePath() + settingsService.getSettings().getMediaPath() + File.separator + settingsService.getSettings().getAudioPath() + File.separator + audioCompositionFile.getName());
+        audioSource.set("uri", FileUri.of(settingsService.getSettings().getBasePath() + settingsService.getSettings().getMediaPath() + File.separator + settingsService.getSettings().getAudioPath() + File.separator + audioCompositionFile.getName()));
         target.add(audioSource);
 
         Element audioConvert = ElementFactory.make("audioconvert", "audioconvert" + index);
@@ -616,21 +625,21 @@ public class CompositionPipelineBuilder {
     // [level] -> tee -> queue -> volume -> sink, and tee -> queue -> [channels of the bus] -> level -> spectrum ->
     // fakesink), before the volume, so the lights don't change with it.
     Element buildAudioOutputChain(Pipeline target, AudioDevice audioDevice, boolean provideClock, boolean enableLevel, List<AudioBus> analyzedBuses, List<Element> volumeListTarget) {
-        String audioDeviceAlsaName = audioService.getAudioDeviceAlsaName(audioDevice);
+        String audioDeviceElementName = audioService.getAudioDeviceElementName(audioDevice);
         int deviceChannels = audioService.getChannelCountByAudioDevice(settingsService.getSettings(), audioDevice);
 
-        Element audioMixer = ElementFactory.make("audiomixer", "audiomixer_" + audioDeviceAlsaName);
+        Element audioMixer = ElementFactory.make("audiomixer", "audiomixer_" + audioDeviceElementName);
         target.add(audioMixer);
 
         // Add a capsfilter to enforce multi-channel out. Otherwise only 2 will be mixed
-        Element capsFilter = ElementFactory.make("capsfilter", "capsfilter_" + audioDeviceAlsaName);
+        Element capsFilter = ElementFactory.make("capsfilter", "capsfilter_" + audioDeviceElementName);
         Caps caps = GstApi.GST_API.gst_caps_from_string("audio/x-raw,rate=" + settingsService.getSettings().getAudioRate() + ",channels=" + deviceChannels);
         capsFilter.set("caps", caps);
         target.add(capsFilter);
 
         audioMixer.link(capsFilter);
 
-        Element queue = ElementFactory.make("queue", "audiosinkqueue_" + audioDeviceAlsaName);
+        Element queue = ElementFactory.make("queue", "audiosinkqueue_" + audioDeviceElementName);
         target.add(queue);
 
         BaseSink sink = audioService.getGstAudioSink(audioDevice, provideClock);
@@ -639,7 +648,7 @@ public class CompositionPipelineBuilder {
         Element previous = capsFilter;
 
         if (enableLevel) {
-            Element level = ElementFactory.make("level", MONITOR_LEVEL_NAME + audioDeviceAlsaName);
+            Element level = ElementFactory.make("level", MONITOR_LEVEL_NAME + audioDeviceElementName);
             // 1000 Milliseconds
             level.set("interval", 1000 * 1000000);
             level.set("post-messages", true);
@@ -649,7 +658,7 @@ public class CompositionPipelineBuilder {
         }
 
         if (!analyzedBuses.isEmpty()) {
-            Element tee = ElementFactory.make("tee", "analysistee_" + audioDeviceAlsaName);
+            Element tee = ElementFactory.make("tee", "analysistee_" + audioDeviceElementName);
             target.add(tee);
             previous.link(tee);
             previous = tee;
@@ -661,13 +670,22 @@ public class CompositionPipelineBuilder {
 
         previous.link(queue);
 
-        Element volume = ElementFactory.make("volume", "volume_" + audioDeviceAlsaName);
+        Element volume = ElementFactory.make("volume", "volume_" + audioDeviceElementName);
         target.add(volume);
         volumeListTarget.add(volume);
 
         queue.link(volume);
 
-        volume.link(sink);
+        // Windows mixes the outputs in its own format (e.g. 2 channels at 48 kHz): the channels of the buses go to the
+        // first ones of the device, in the order of the settings
+        Element convert = ElementFactory.make("audioconvert", "audiosinkconvert_" + audioDeviceElementName);
+        target.add(convert);
+        Element resample = ElementFactory.make("audioresample", "audiosinkresample_" + audioDeviceElementName);
+        target.add(resample);
+
+        volume.link(convert);
+        convert.link(resample);
+        resample.link(sink);
 
         return audioMixer;
     }
@@ -783,9 +801,9 @@ public class CompositionPipelineBuilder {
     }
 
     private boolean hasVideo(Composition composition) {
-        if (!hdmiService.isConnected()) {
+        if (!displayService.isConnected()) {
             // Even if the composition had video files, we will not play them,
-            // because no device is connected to the HDMI interface
+            // because no monitor is connected
             return false;
         }
 

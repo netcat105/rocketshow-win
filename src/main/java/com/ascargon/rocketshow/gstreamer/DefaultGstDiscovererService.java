@@ -30,7 +30,7 @@ public class DefaultGstDiscovererService implements GstDiscovererService {
 
         GstAPI.GErrorStruct error = new GstAPI.GErrorStruct();
 
-        Pointer discovererInformation = PB_UTILS_API.gst_discoverer_discover_uri(discoverer, "file://" + path, error);
+        Pointer discovererInformation = PB_UTILS_API.gst_discoverer_discover_uri(discoverer, FileUri.of(path), error);
 
         PbUtilsApi.GstDiscovererResult result = PB_UTILS_API.gst_discoverer_info_get_result(discovererInformation);
 

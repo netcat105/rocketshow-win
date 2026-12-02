@@ -12,7 +12,7 @@ import com.ascargon.rocketshow.settings.Settings;
 import com.ascargon.rocketshow.settings.SettingsService;
 import com.ascargon.rocketshow.util.OperatingSystemInformation;
 import com.ascargon.rocketshow.util.OperatingSystemInformationService;
-import com.ascargon.rocketshow.video.HdmiService;
+import com.ascargon.rocketshow.video.DisplayService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -66,7 +66,7 @@ class AudioAnalysisBusTest {
 
         compositionPipelineBuilder = new CompositionPipelineBuilder(settingsService, mock(CapabilitiesService.class), mock(ActivityNotificationAudioService.class),
                 mock(ActivityNotificationMidiService.class), operatingSystemInformationService, mock(AudioService.class), mock(MidiRouterFactory.class),
-                mock(HdmiService.class), audioAnalysisService);
+                mock(DisplayService.class), audioAnalysisService);
     }
 
     @Test

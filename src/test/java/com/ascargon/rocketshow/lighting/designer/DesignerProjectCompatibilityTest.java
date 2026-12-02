@@ -4,6 +4,7 @@ import com.ascargon.rocketshow.lighting.LightingService;
 import com.ascargon.rocketshow.lighting.LightingUniverse;
 import com.ascargon.rocketshow.lighting.LightingUniverseState;
 import com.ascargon.rocketshow.play.CompositionPlayer;
+import com.ascargon.rocketshow.settings.ExampleContent;
 import com.ascargon.rocketshow.settings.Settings;
 import com.ascargon.rocketshow.settings.SettingsService;
 import com.ascargon.rocketshow.util.FileFilterService;
@@ -293,6 +294,112 @@ class DesignerProjectCompatibilityTest {
 
         assertTrue(errors.isEmpty(), "The designer template logged errors: " + errors);
         assertTrue(universes.stream().anyMatch(this::hasLight), "The designer template produces no light");
+    }
+
+    @TestFactory
+    Stream<DynamicTest> playsTheExamplesOfNewUnits() throws Exception {
+        // The examples a new unit starts with (src/main/resources/examples, see ExampleContent)
+        List<Path> projectFiles;
+        try (Stream<Path> paths = Files.list(EXAMPLES_PATH.resolve("designer"))) {
+            projectFiles = paths.filter(path -> path.toString().endsWith(".json")).sorted().toList();
+        }
+
+        assertEquals(2, projectFiles.size());
+
+        return projectFiles.stream().map(projectFile -> DynamicTest.dynamicTest(projectFile.getFileName().toString(), () -> {
+            Project project = readProject(projectFile);
+            List<Position> positions = getScenePositions(project);
+            List<Map<String, Integer>> universes = new ArrayList<>();
+
+            assertEquals(WEB_APP_DESIGNER_PROJECT_VERSION, project.getVersion());
+            assertFalse(positions.isEmpty());
+
+            List<String> errors = getErrorsWhilePlaying(projectFile, positions, universes);
+
+            assertTrue(errors.isEmpty(), projectFile + " logged errors: " + errors);
+
+            // Each scene on the timeline lights something
+            for (int i = 0; i < positions.size(); i++) {
+                assertTrue(hasLight(universes.get(i)), projectFile.getFileName() + " is dark at " + positions.get(i));
+            }
+        }));
+    }
+
+    private final static Path EXAMPLES_PATH = Path.of("src", "main", "resources", "examples");
+
+    // The DMX value of a channel (counted from 1, like on the fixtures) of the examples, which use one universe
+    private static int dmx(Map<String, Integer> universe, int channel) {
+        return universe.getOrDefault(ExampleContent.UNIVERSE_UUID + "/" + (channel - 1), 0);
+    }
+
+    @Test
+    void playsTheLightsOfTheTwelveLightsExample() throws Exception {
+        // 4 moving heads (9 channels from 1: pan, tilt, speed, dimmer, red, green, blue, white, strobe), 4 RGBW PARs
+        // (6 channels from 37: dimmer, red, green, blue, white, strobe), 4 blinders (2 channels from 61: dimmer, strobe)
+        // at 100 BPM: a bar lasts 2400 ms
+        Path projectFile = EXAMPLES_PATH.resolve("designer").resolve("Twelve Lights.json");
+        List<Map<String, Integer>> universes = play(projectFile, List.of(
+                new Position("Twelve Lights", 4800),    // the intro, fading in
+                new Position("Twelve Lights", 19200),   // the verse
+                new Position("Twelve Lights", 28850),   // the first chorus, on its blinder hit
+                new Position("Twelve Lights", 29400),   // a beat later
+                new Position("Twelve Lights", 75600)    // the last bar of the second chorus, strobing
+        ));
+
+        Map<String, Integer> intro = universes.get(0);
+        assertTrue(dmx(intro, 40) > 0 && dmx(intro, 40) < 255, "The PARs fade in blue");
+        assertEquals(0, dmx(intro, 38));
+        assertEquals(0, dmx(intro, 5), "The heads are dark");
+
+        Map<String, Integer> verse = universes.get(1);
+        assertEquals(255, dmx(verse, 38), "The PARs are warm");
+        assertEquals(255, dmx(verse, 5), "The heads are amber");
+        assertTrue(dmx(verse, 1) < dmx(verse, 28), "The heads are fanned out");
+
+        Map<String, Integer> hit = universes.get(2);
+        for (int blinder = 0; blinder < 4; blinder++) {
+            assertEquals(255, dmx(hit, 61 + 2 * blinder), "The blinders hit");
+            assertTrue(dmx(hit, 62 + 2 * blinder) < 10, "The blinders don't strobe on the hit");
+        }
+        assertTrue(dmx(hit, 39) == 0 && dmx(hit, 45) > 0, "The colors chase over the PARs");
+
+        Map<String, Integer> beatLater = universes.get(3);
+        assertTrue(dmx(beatLater, 61) < 255, "The hit fades out");
+        assertTrue(dmx(beatLater, 1) != dmx(hit, 1) || dmx(beatLater, 2) != dmx(hit, 2), "The heads circle");
+
+        Map<String, Integer> strobe = universes.get(4);
+        assertEquals(255, dmx(strobe, 61));
+        assertTrue(dmx(strobe, 62) >= 10, "The blinders strobe");
+    }
+
+    @Test
+    void playsTheLightsOfTheNeonDriveExample() throws Exception {
+        // 6 moving heads (9 channels from 1), 4 front PARs (6 channels from 55), 4 floor PARs (from 79), 4 blinders
+        // (2 channels from 103) at 128 BPM: a beat lasts 468.75 ms, a bar 1875 ms
+        Path projectFile = EXAMPLES_PATH.resolve("designer").resolve("Neon Drive.json");
+        List<Map<String, Integer>> universes = play(projectFile, List.of(
+                new Position("Neon Drive", 26250),   // the riser of the build starting (bar 14)
+                new Position("Neon Drive", 28900),   // 70 % through it
+                new Position("Neon Drive", 37550),   // the drop, right after a kick
+                new Position("Neon Drive", 37750),   // the drop, between two kicks
+                new Position("Neon Drive", 67500)    // the break
+        ));
+
+        Map<String, Integer> riserStart = universes.get(0);
+        Map<String, Integer> riserLater = universes.get(1);
+        assertTrue(dmx(riserStart, 103) < 30, "The riser starts dark");
+        assertTrue(dmx(riserLater, 103) > 150, "The blinders rise");
+
+        Map<String, Integer> kick = universes.get(2);
+        Map<String, Integer> betweenKicks = universes.get(3);
+        assertEquals(255, dmx(kick, 79), "The floor flashes on the kick");
+        assertEquals(0, dmx(betweenKicks, 79));
+        assertTrue(dmx(kick, 5) > dmx(kick, 50), "The colors of the heads are fanned from magenta ...");
+        assertTrue(dmx(kick, 6) < dmx(kick, 51), "... to cyan");
+
+        Map<String, Integer> breakdown = universes.get(4);
+        assertTrue(dmx(breakdown, 80) > dmx(breakdown, 98) && dmx(breakdown, 82) < dmx(breakdown, 100), "The floor is a sunset from red to blue");
+        assertEquals(0, dmx(breakdown, 56), "The front is dark");
     }
 
     @Test

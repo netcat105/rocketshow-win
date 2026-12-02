@@ -15,8 +15,6 @@ public interface SettingsService {
 
     AudioBus getAudioBusByUuid(String outputBusUuid);
 
-    String getAlsaDeviceFromOutputBusUuid(String outputBusUuid);
-
     RemoteDevice getRemoteDeviceByName(String name);
 
     void load() throws Exception;

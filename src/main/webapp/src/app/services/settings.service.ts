@@ -9,6 +9,7 @@ import { Settings } from "./../models/settings";
 import { Injectable } from "@angular/core";
 import { Language } from "../models/language";
 import { DmxNetworkInterface } from "../models/dmx-network-interface";
+import { VideoDisplay } from "../models/video-display";
 import { LightingUniverse } from "../models/lighting-universe";
 import { UuidService } from "./uuid.service";
 
@@ -159,6 +160,14 @@ export class SettingsService {
         }
 
         return deviceList;
+      })
+    );
+  }
+
+  getVideoDisplayList(): Observable<VideoDisplay[]> {
+    return this.http.get("video/displays").pipe(
+      map((response: Array<Object>) => {
+        return response.map((data) => new VideoDisplay(data));
       })
     );
   }

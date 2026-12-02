@@ -178,7 +178,7 @@ class GstreamerPipelineTest {
 
     @Test
     void endsACompositionWithOnlyAVideoWithoutAScreen() throws Exception {
-        when(unit.hdmiService.isConnected()).thenReturn(false);
+        when(unit.displayService.isConnected()).thenReturn(false);
 
         long playedMillis = unit.playToTheEnd(composition(800, unit.video("clip.avi", 800, false)));
 
@@ -189,7 +189,7 @@ class GstreamerPipelineTest {
     @Test
     void loopsAFileAsLongAsAVideoWithoutAScreen() throws Exception {
         // Like on the units with a screen
-        when(unit.hdmiService.isConnected()).thenReturn(false);
+        when(unit.displayService.isConnected()).thenReturn(false);
         AudioCompositionFile click = unit.wav("click.wav", 300, 0.5, 0.5, unit.monitor);
         click.setLoop(true);
 
@@ -265,7 +265,7 @@ class GstreamerPipelineTest {
 
     @Test
     void showsTheVideoWithTheAudio() throws Exception {
-        when(unit.hdmiService.isConnected()).thenReturn(true);
+        when(unit.displayService.isConnected()).thenReturn(true);
 
         unit.playToTheEnd(composition(1000, unit.video("clip.avi", 1000, false), unit.wav("song.wav", 1000, 0.5, 0.5, unit.front)));
 
@@ -275,7 +275,7 @@ class GstreamerPipelineTest {
 
     @Test
     void loopsAShortVideoUntilTheCompositionEnds() throws Exception {
-        when(unit.hdmiService.isConnected()).thenReturn(true);
+        when(unit.displayService.isConnected()).thenReturn(true);
         VideoCompositionFile loop = unit.video("loop.avi", 400, false);
         loop.setLoop(true);
 
@@ -287,7 +287,7 @@ class GstreamerPipelineTest {
 
     @Test
     void showsNoVideoWithoutAScreen() throws Exception {
-        when(unit.hdmiService.isConnected()).thenReturn(false);
+        when(unit.displayService.isConnected()).thenReturn(false);
 
         unit.playToTheEnd(composition(1000, unit.video("clip.avi", 1000, false), unit.wav("song.wav", 1000, 0.5, 0.5, unit.front)));
 

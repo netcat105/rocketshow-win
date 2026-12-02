@@ -1,8 +1,8 @@
-import { forkJoin } from "rxjs";
+import { defer, forkJoin, of, Subject } from "rxjs";
 import { Settings } from "../../models/settings";
 import { SettingsService } from "../../services/settings.service";
 import { Component, OnInit } from "@angular/core";
-import { finalize } from "rxjs/operators";
+import { catchError, concatMap, finalize } from "rxjs/operators";
 import { AuthService } from "../../services/auth.service";
 import { DmxProtocol, LightingUniverse } from "../../models/lighting-universe";
 import { DmxNetworkInterface } from "../../models/dmx-network-interface";
@@ -22,10 +22,56 @@ export class SettingsLightingComponent implements OnInit {
     onUpdate: () => this.updateLightingUniverseList(),
   };
 
+  // One update of the universes after the other, each with the universes as they are by then. Only the answer to the
+  // last one is taken over: an earlier one would undo what was changed meanwhile (e.g. typing the number of a universe
+  // just added).
+  private lightingUniverseUpdates = new Subject<void>();
+  private pendingLightingUniverseUpdates = 0;
+
   constructor(
     private settingsService: SettingsService,
     private authService: AuthService
   ) {
+    this.lightingUniverseUpdates
+      .pipe(
+        concatMap(() =>
+          defer(() => this.settingsService.updateLightingUniverses(this.settings.lightingUniverseList)).pipe(
+            concatMap(() => this.settingsService.getSavedSettings()),
+            catchError(() => of(null))
+          )
+        )
+      )
+      .subscribe((savedSettings) => {
+        this.pendingLightingUniverseUpdates--;
+
+        if (this.pendingLightingUniverseUpdates > 0) {
+          return;
+        }
+
+        this.savingLightingUniverses = false;
+
+        if (savedSettings) {
+          this.takeOverSavedUniverses(savedSettings.lightingUniverseList);
+        }
+      });
+  }
+
+  // Only the saved universes, not the whole settings, which would discard unsaved changes in the other tabs. Of
+  // universes still in the list, only the UUIDs new ones got: replacing them would lose what is typed into them while
+  // the answer arrives (the next change saves that again).
+  private takeOverSavedUniverses(savedUniverses: LightingUniverse[]) {
+    const universes = this.settings.lightingUniverseList;
+
+    if (savedUniverses.length !== universes.length) {
+      this.settings.lightingUniverseList = savedUniverses;
+      return;
+    }
+
+    savedUniverses.forEach((savedUniverse, index) => {
+      if (!universes[index].uuid) {
+        universes[index].uuid = savedUniverse.uuid;
+      }
+    });
   }
 
   private loadSettings() {
@@ -62,20 +108,8 @@ export class SettingsLightingComponent implements OnInit {
 
   updateLightingUniverseList() {
     this.savingLightingUniverses = true;
-    this.settingsService
-      .updateLightingUniverses(this.settings.lightingUniverseList)
-      .pipe(
-        finalize(() => {
-          this.savingLightingUniverses = false;
-        })
-      )
-      .subscribe(() => {
-        this.settingsService.getSavedSettings().subscribe((savedSettings) => {
-          // Only take over the saved universes (e.g. with new UUIDs). Replacing
-          // the whole settings would discard unsaved changes in the other tabs.
-          this.settings.lightingUniverseList = savedSettings.lightingUniverseList;
-        });
-      });
+    this.pendingLightingUniverseUpdates++;
+    this.lightingUniverseUpdates.next();
   }
 
   addLightingUniverse() {

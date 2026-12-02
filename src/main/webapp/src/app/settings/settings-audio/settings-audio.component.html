@@ -29,59 +29,6 @@
 </div>
 }
 
-@if (settings?.audioOutput == 'DEVICE') {
-<div class="form-group row">
-  <label class="col-sm-3 col-form-label">{{
-    "settings.alsa-period-size" | translate
-    }}<i class="fa fa-question-circle-o text-muted ml-1" style="cursor: help;"
-      [popover]="'settings.help.alsa-period-size' | translate" triggers="mouseenter:mouseleave" container="body"
-      placement="right" aria-hidden="true"></i></label>
-  <div class="col-sm-9">
-    <select class="custom-select" [ngModel]="settings?.alsaPeriodSize"
-      (ngModelChange)="settings.alsaPeriodSize = $event">
-      <option [ngValue]="selectUndefinedOptionValue">
-        {{ "settings.default" | translate }}
-      </option>
-      <option [ngValue]="1024">1'024</option>
-      <option [ngValue]="2048">2'048</option>
-      <option [ngValue]="4096">4'096</option>
-      <option [ngValue]="8192">8'192</option>
-      <option [ngValue]="16384">16'384</option>
-      <option [ngValue]="32768">32'768</option>
-      <option [ngValue]="65536">65'536</option>
-    </select>
-  </div>
-</div>
-}
-
-@if (settings?.audioOutput == 'DEVICE') {
-<div class="form-group row">
-  <label class="col-sm-3 col-form-label">{{
-    "settings.alsa-buffer-size" | translate
-    }}<i class="fa fa-question-circle-o text-muted ml-1" style="cursor: help;"
-      [popover]="'settings.help.alsa-buffer-size' | translate" triggers="mouseenter:mouseleave" container="body"
-      placement="right" aria-hidden="true"></i></label>
-  <div class="col-sm-9">
-    <select class="custom-select" [ngModel]="settings?.alsaBufferSize"
-      (ngModelChange)="settings.alsaBufferSize = $event">
-      <option [ngValue]="selectUndefinedOptionValue">
-        {{ "settings.default" | translate }}
-      </option>
-      <option [ngValue]="1">1</option>
-      <option [ngValue]="2">2</option>
-      <option [ngValue]="3">3</option>
-      <option [ngValue]="4">4</option>
-      <option [ngValue]="5">5</option>
-      <option [ngValue]="6">6</option>
-      <option [ngValue]="7">7</option>
-      <option [ngValue]="8">8</option>
-      <option [ngValue]="9">9</option>
-      <option [ngValue]="10">10</option>
-    </select>
-  </div>
-</div>
-}
-
 @if (audioOutputList.length > 1) {
 <div class="form-group row">
   <label class="col-sm-3 col-form-label">{{
@@ -176,7 +123,7 @@ settings?.audioOutput == 'DEVICE' || settings?.audioOutput == 'DEFAULT'
                   </option>
                   @for (audioDevice of audioDeviceList; track audioDevice) {
                   <option [ngValue]="audioDevice">
-                    {{ audioDevice.name }} ({{ audioDevice.key }})
+                    {{ audioDevice.key == 'default' ? ('settings.audio-device-default' | translate) : audioDevice.name }}@if (audioDevice.channels > 0) { ({{ audioDevice.channels }}) }
                   </option>
                   }
                 </select>

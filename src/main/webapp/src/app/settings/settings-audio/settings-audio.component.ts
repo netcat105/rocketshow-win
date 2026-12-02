@@ -2,7 +2,6 @@ import { AudioDevice } from "./../../models/audio-device";
 import { Settings } from "./../../models/settings";
 import { SettingsService } from "./../../services/settings.service";
 import { Component, OnInit, OnDestroy } from "@angular/core";
-import { OperatingSystemInformationService } from "../../services/operating-system-information.service";
 import { map } from "rxjs/operators";
 import { Subscription } from "rxjs";
 
@@ -24,25 +23,10 @@ export class SettingsAudioComponent implements OnInit, OnDestroy {
   currentAudioChannels: number = 0;
 
   constructor(
-    private settingsService: SettingsService,
-    private operatingSystemInformationService: OperatingSystemInformationService
+    private settingsService: SettingsService
   ) {
-    this.operatingSystemInformationService
-      .getOperatingSystemInformation()
-      .subscribe((operatingSystemInformation) => {
-        if (operatingSystemInformation.type == "WINDOWS") {
-          // TODO
-        } else if (operatingSystemInformation.type == "OS_X") {
-          this.audioOutputList.push("DEFAULT");
-        } else if (operatingSystemInformation.subType == "RASPBERRYOS") {
-          // Currently disabled
-          //this.audioOutputList.push('HEADPHONES');
-          //this.audioOutputList.push('HDMI');
-          this.audioOutputList.push("DEVICE");
-        } else if (operatingSystemInformation.type == "LINUX") {
-          this.audioOutputList.push("DEVICE");
-        }
-      });
+    // Windows plays on the devices of the audio buses
+    this.audioOutputList.push("DEVICE");
   }
 
   private loadSettings() {

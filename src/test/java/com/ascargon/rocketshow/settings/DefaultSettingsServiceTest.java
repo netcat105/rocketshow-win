@@ -60,7 +60,9 @@ class DefaultSettingsServiceTest {
 
     // Changed by a migration on purpose, and asserted on their own
     private final static Set<String> MIGRATED_ELEMENTS = Set.of(
-            "version"
+            "version",
+            // Windows always plays on the devices of the audio buses
+            "audioOutput"
     );
 
     @TempDir
@@ -186,6 +188,42 @@ class DefaultSettingsServiceTest {
     }
 
     @Test
+    void givesANewUnitTheExamples() throws Exception {
+        // Turned off for the other tests
+        String enabled = System.getProperty(ExampleContent.ENABLED_PROPERTY);
+        System.setProperty(ExampleContent.ENABLED_PROPERTY, "true");
+        try {
+            givesANewUnitTheExamplesWhenEnabled();
+        } finally {
+            if (enabled == null) {
+                System.clearProperty(ExampleContent.ENABLED_PROPERTY);
+            } else {
+                System.setProperty(ExampleContent.ENABLED_PROPERTY, enabled);
+            }
+        }
+    }
+
+    private void givesANewUnitTheExamplesWhenEnabled() throws Exception {
+        Path directory = Files.createTempDirectory(tempPath, "examples");
+        DefaultSettingsService settingsService = start(directory);
+
+        // The universe the fixtures of the examples send to
+        assertEquals(1, settingsService.getSettings().getLightingUniverseList().size());
+        assertEquals(ExampleContent.UNIVERSE_UUID, settingsService.getSettings().getLightingUniverseList().getFirst().getUuid());
+        assertTrue(Files.isRegularFile(directory.resolve("compositions").resolve("Neon Drive.xml")));
+        assertTrue(Files.isRegularFile(directory.resolve("designer").resolve("Neon Drive.json")));
+
+        // Examples someone deleted stay deleted, like the universe
+        Files.delete(directory.resolve("compositions").resolve("Neon Drive.xml"));
+        settingsService.getSettings().getLightingUniverseList().clear();
+        settingsService.save();
+
+        DefaultSettingsService restarted = start(directory);
+        assertFalse(Files.exists(directory.resolve("compositions").resolve("Neon Drive.xml")));
+        assertTrue(restarted.getSettings().getLightingUniverseList().isEmpty());
+    }
+
+    @Test
     void appliesTheDefaultsOfANewDeviceToOldSettings() throws Exception {
         // Settings of an older release don't contain the settings added since then
         Path oldDirectory = Files.createTempDirectory(tempPath, "old");
@@ -198,9 +236,11 @@ class DefaultSettingsServiceTest {
         Map<String, String> oldValues = getValues(oldDirectory.resolve("settings.xml"));
         Map<String, String> newValues = getValues(newDirectory.resolve("settings.xml"));
 
-        // Random per device or depending on the directory
+        // Random per device or depending on the directory. Only a new device gets the universe of the examples:
+        // older settings keep the universes they have.
         for (Map<String, String> values : List.of(oldValues, newValues)) {
-            values.keySet().removeIf(path -> path.endsWith("/uuid[0]") || path.equals("settings/basePath[0]"));
+            values.keySet().removeIf(path -> path.endsWith("/uuid[0]") || path.equals("settings/basePath[0]")
+                    || path.startsWith("settings/lightingUniverseList[0]"));
         }
 
         Set<String> paths = new TreeSet<>(newValues.keySet());

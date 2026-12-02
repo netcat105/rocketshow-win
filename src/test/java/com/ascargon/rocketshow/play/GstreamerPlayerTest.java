@@ -200,7 +200,7 @@ class GstreamerPlayerTest {
     @Test
     void neitherPausesNorSeeksH265Videos() throws Exception {
         // Hardware decoders of H.265 can't do either
-        when(unit.hdmiService.isConnected()).thenReturn(true);
+        when(unit.displayService.isConnected()).thenReturn(true);
         player.setComposition(composition(2000, unit.video("clip.mkv", 2000, true)));
         player.play();
         assertTrue(waitFor(() -> unit.videoFrames.get() >= 5, 3000), "No video");
@@ -218,7 +218,7 @@ class GstreamerPlayerTest {
 
     @Test
     void loopsAnH265CompositionByStartingItAgain() throws Exception {
-        when(unit.hdmiService.isConnected()).thenReturn(true);
+        when(unit.displayService.isConnected()).thenReturn(true);
         Composition composition = composition(600, unit.video("clip.mkv", 600, true));
         composition.setLoop(true);
         player.setComposition(composition);
@@ -234,7 +234,7 @@ class GstreamerPlayerTest {
 
     @Test
     void loopsAShortH265VideoByStartingItAgain() throws Exception {
-        when(unit.hdmiService.isConnected()).thenReturn(true);
+        when(unit.displayService.isConnected()).thenReturn(true);
         VideoCompositionFile loop = unit.video("loop.mkv", 400, true);
         loop.setLoop(true);
 
@@ -263,7 +263,7 @@ class GstreamerPlayerTest {
 
     @Test
     void stopsWhileAShortH265VideoStartsAgain() throws Exception {
-        when(unit.hdmiService.isConnected()).thenReturn(true);
+        when(unit.displayService.isConnected()).thenReturn(true);
         VideoCompositionFile loop = unit.video("loop.mkv", 200, true);
         loop.setLoop(true);
 
@@ -272,7 +272,7 @@ class GstreamerPlayerTest {
 
     @Test
     void stopsWhileAnH265CompositionStartsAgain() throws Exception {
-        when(unit.hdmiService.isConnected()).thenReturn(true);
+        when(unit.displayService.isConnected()).thenReturn(true);
         Composition composition = composition(200, unit.video("clip.mkv", 200, true));
         composition.setLoop(true);
 

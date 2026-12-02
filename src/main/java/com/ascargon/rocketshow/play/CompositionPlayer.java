@@ -293,6 +293,7 @@ public class CompositionPlayer implements CompositionPipelineBuilder.MasterEvent
             if (compositionPipeline != null) {
                 compositionPipeline.stop();
                 compositionPipeline = null;
+                compositionPipelineBuilder.videoStopped();
             }
         }
     }

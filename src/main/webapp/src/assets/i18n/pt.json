@@ -250,10 +250,7 @@
       "default-composition": "A composição que é reproduzida automaticamente quando o dispositivo arranca e sempre que a reprodução é parada — por exemplo um ambiente de luz em espera ou um ciclo de fundo.",
       "monitoring": "Ativa a medição em tempo real da atividade e dos níveis de MIDI, áudio e iluminação, como os indicadores de atividade na página \"Início\". Desative-a para reduzir a carga de processamento.",
       "global-play-offset": "Atrasa a reprodução desta saída pelo número de milissegundos indicado (um valor negativo adianta-a) para compensar a latência e manter o áudio, o MIDI, o vídeo e a iluminação sincronizados.",
-      "video-force-modesetting": "Antes de um vídeo ser reproduzido, o ecrã muda para o modo com a largura e a altura do vídeo, em vez de mostrar o vídeo redimensionado no modo atual do ecrã. Experimente esta opção se os vídeos não arrancarem de forma fiável num ecrã, por exemplo um processador LED. Cada vídeo precisa então de uma resolução que o ecrã ofereça.",
       "audio-sample-rate": "Frequência de amostragem usada pelo dispositivo de áudio. Deixe no valor predefinido a não ser que o seu hardware exija uma frequência específica.",
-      "alsa-period-size": "Número de frames de áudio processados por período. Valores mais baixos reduzem a latência, mas aumentam o risco de falhas de áudio.",
-      "alsa-buffer-size": "Número de períodos no buffer de áudio. Buffers maiores são mais robustos contra falhas, mas aumentam a latência.",
       "audio-buses": "Os barramentos de áudio encaminham os diferentes canais de áudio de uma composição para saídas específicas do seu dispositivo de áudio, por exemplo misturas separadas de monitor e de sala.",
       "lighting-universes": "Um universo é uma linha DMX de até 512 canais. Cada universo é enviado pela rede com Art-Net ou sACN para os nodes ou a mesa de iluminação.",
       "lighting-send-delay": "As alterações de iluminação que ocorrem dentro deste intervalo de tempo são agrupadas numa única atualização antes de serem enviadas, reduzindo o tráfego de rede e DMX.",
@@ -283,7 +280,8 @@
       "lighting-network-interface": "O adaptador de rede ligado à rede de iluminação. Em Automático o Windows escolhe, o que pode ser o adaptador errado num computador com vários.",
       "lighting-protocol": "Art-Net ou sACN (E1.31): escolha o que o seu node DMX ou mesa de iluminação recebe.",
       "lighting-universe-number": "O número do universo do protocolo: 0-32767 para Art-Net (net, sub-net e universo num só número), 1-63999 para sACN.",
-      "lighting-destination": "O endereço IP do node. Deixe vazio para enviar a todos os nodes: Art-Net em broadcast, sACN para o endereço multicast do universo."
+      "lighting-destination": "O endereço IP do node. Deixe vazio para enviar a todos os nodes: Art-Net em broadcast, sACN para o endereço multicast do universo.",
+      "video-display": "O monitor em que os vídeos são mostrados em ecrã inteiro. No monitor principal a janela de vídeo fecha quando uma composição para, noutro monitor (ex. um projetor) fica preta."
     },
     "default": "Predefinição",
     "system": "Sistema",
@@ -411,13 +409,10 @@
     "lighting-universe-name": "Nome",
     "lighting-universe-add": "Adicionar universo",
     "global-play-offset": "Desvio de reprodução global em milissegundos",
-    "video-force-modesetting": "Mudar o ecrã para a resolução de cada vídeo",
     "device-in-midi-routing": "Encaminhamento de dispositivo MIDI",
     "remote-midi-routing": "Encaminhamento MIDI remoto",
     "global-midi-mapping": "Transformação MIDI global",
     "audio-sample-rate": "Taxa de amostragem",
-    "alsa-period-size": "Tamanho do período ALSA",
-    "alsa-buffer-size": "Buffer ALSA em períodos",
     "alsa-period-time": "Tempo de período ALSA",
     "lighting-designer-frequency-hertz": "Taxa de atualização em Hertz",
     "instruments": "Instrumentos",
@@ -645,7 +640,11 @@
     "lighting-universe-number": "Universo",
     "lighting-destination": "Destino",
     "lighting-destination-broadcast": "Broadcast",
-    "lighting-destination-multicast": "Multicast"
+    "lighting-destination-multicast": "Multicast",
+    "audio-device-default": "Saída predefinida do Windows",
+    "video-display": "Monitor",
+    "video-display-primary": "Monitor principal",
+    "video-display-primary-short": "principal"
   },
   "action": {
     "action": "Ação",

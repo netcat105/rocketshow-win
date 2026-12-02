@@ -20,8 +20,10 @@ public class DefaultMidiService implements MidiService {
 
     private final Map<String, SerialPort> openMidiSerialDevices = new HashMap<>();
 
-    private boolean isDeviceAllowed(String name) {
-        return !(name.equals("Real Time Sequencer") || name.equals("Gervill"));
+    // The devices of Java and the mapper of Windows, which forwards to another device, are no MIDI interfaces. Package
+    // visible for the tests.
+    static boolean isDeviceAllowed(String name) {
+        return !(name.equals("Real Time Sequencer") || name.equals("Gervill") || name.equals("Microsoft MIDI Mapper"));
     }
 
     private boolean midiDeviceHasDirection(MidiDevice midiDevice, MidiDirection midiDirection) {

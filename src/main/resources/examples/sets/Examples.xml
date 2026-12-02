@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<set>
+    <name>Examples</name>
+    <notes>The two examples: "Twelve Lights" (4 moving heads, 4 RGBW PARs, 4 blinders) and "Neon Drive" (18 fixtures on 4 tracks). Their lights are in the designer projects of the same names. Set up the universe of the lighting (Art-Net or sACN) in the settings.</notes>
+    <compositionList>
+        <composition>
+            <autoStartNextComposition>false</autoStartNextComposition>
+            <durationMillis>79830</durationMillis>
+            <name>Twelve Lights</name>
+        </composition>
+        <composition>
+            <autoStartNextComposition>false</autoStartNextComposition>
+            <durationMillis>94041</durationMillis>
+            <name>Neon Drive</name>
+        </composition>
+    </compositionList>
+</set>

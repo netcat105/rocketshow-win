@@ -6,8 +6,6 @@ import com.ascargon.rocketshow.gstreamer.GstreamerInitService;
 import com.ascargon.rocketshow.play.PlayerService;
 import com.ascargon.rocketshow.settings.AudioSettingsChangedEvent;
 import com.ascargon.rocketshow.settings.SettingsService;
-import com.ascargon.rocketshow.util.OperatingSystemInformation;
-import com.ascargon.rocketshow.util.OperatingSystemInformationService;
 import org.freedesktop.gstreamer.Caps;
 import org.freedesktop.gstreamer.Element;
 import org.freedesktop.gstreamer.ElementFactory;
@@ -33,7 +31,6 @@ public class DefaultAudioDeviceKeepOpenService implements AudioDeviceKeepOpenSer
 
     private final SettingsService settingsService;
     private final AudioService audioService;
-    private final OperatingSystemInformationService operatingSystemInformationService;
     private final PlayerService playerService;
 
     // The pipelines keeping the devices open. Kept here, so they're not disposed after they're not used anymore.
@@ -45,7 +42,6 @@ public class DefaultAudioDeviceKeepOpenService implements AudioDeviceKeepOpenSer
     public DefaultAudioDeviceKeepOpenService(
             SettingsService settingsService,
             AudioService audioService,
-            OperatingSystemInformationService operatingSystemInformationService,
             PlayerService playerService,
 
             // import to make sure, Gstreamer is initialized before we use it here
@@ -53,17 +49,21 @@ public class DefaultAudioDeviceKeepOpenService implements AudioDeviceKeepOpenSer
     ) {
         this.settingsService = settingsService;
         this.audioService = audioService;
-        this.operatingSystemInformationService = operatingSystemInformationService;
         this.playerService = playerService;
 
         this.init();
     }
 
     public synchronized void init() {
-        if (!OperatingSystemInformation.SubType.RASPBERRYOS.equals(operatingSystemInformationService.getOperatingSystemInformation().getSubType())) {
-            return;
+        try {
+            openDevices();
+        } catch (Exception e) {
+            // E.g. GStreamer is missing: the compositions open the devices themselves
+            logger.error("Could not keep the audio devices open", e);
         }
+    }
 
+    private void openDevices() {
         // Just set the first sink to i
         boolean provideClock = true;
 
@@ -85,13 +85,22 @@ public class DefaultAudioDeviceKeepOpenService implements AudioDeviceKeepOpenSer
             capsFilter.set("caps", caps);
             pipeline.add(capsFilter);
 
+            // Windows mixes the outputs in its own format
+            Element sinkConvert = ElementFactory.make("audioconvert", "audiosinkconvert");
+            pipeline.add(sinkConvert);
+
+            Element sinkResample = ElementFactory.make("audioresample", "audiosinkresample");
+            pipeline.add(sinkResample);
+
             BaseSink sink = audioService.getGstAudioSink(audioDevice, provideClock);
             pipeline.add(sink);
 
             audiotestsrc.link(audioConvert);
             audioConvert.link(audioResample);
             audioResample.link(capsFilter);
-            capsFilter.link(sink);
+            capsFilter.link(sinkConvert);
+            sinkConvert.link(sinkResample);
+            sinkResample.link(sink);
 
             String key = audioDevice.getKey();
             GstPipelineErrors.onError(pipeline.getBus(), error -> logger.error("Could not keep audio device {} open: {}", key, error));
@@ -118,11 +127,9 @@ public class DefaultAudioDeviceKeepOpenService implements AudioDeviceKeepOpenSer
         pipelines.clear();
     }
 
-    // Keep the devices of the changed audio settings open instead, without a restart. ALSA numbers the devices shared
-    // by several pipelines in the order of the settings, so all pipelines open with the old settings close first:
-    // these and the default composition. A composition playing keeps its devices until it stops. Opened meanwhile, the
-    // devices here would share its sound cards with the old settings (e.g. the rate) and keep them until a restart, or
-    // not open at all, if a sound card moved in the order of the settings. So they're opened once nothing plays.
+    // Keep the devices of the changed audio settings open instead, without a restart. All pipelines open with the old
+    // settings close first: these and the default composition. A composition playing keeps its devices until it stops,
+    // so the devices here are opened once nothing plays.
     @EventListener
     public synchronized void audioSettingsChanged(AudioSettingsChangedEvent event) {
         close();

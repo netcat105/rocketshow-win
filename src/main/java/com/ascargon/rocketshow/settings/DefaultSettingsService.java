@@ -68,6 +68,9 @@ public class DefaultSettingsService implements SettingsService {
             logger.error("Could not create the folder {}", dataDirectory.getAbsolutePath());
         }
 
+        // A new installation, which gets the examples
+        boolean firstStart = ExampleContent.isEnabled() && !new File(this.directory, FILE_NAME + ".xml").exists();
+
         try {
             load();
         } catch (Exception e) {
@@ -85,6 +88,15 @@ public class DefaultSettingsService implements SettingsService {
 
         // Apply default settings (if not loaded)
         initDefaultSettings();
+
+        if (firstStart) {
+            // The universe the fixtures of the examples and of new designer projects send to
+            if (settings.getLightingUniverseList().isEmpty()) {
+                settings.getLightingUniverseList().add(ExampleContent.createUniverse());
+            }
+
+            ExampleContent.install(settings);
+        }
 
         // Apply the log level early so subsequent bean initialization is logged correctly
         applyLoggingLevel();
@@ -237,24 +249,11 @@ public class DefaultSettingsService implements SettingsService {
             settings.setOffsetMillisVideo(0);
         }
 
-        if (settings.getAudioOutput() == null) {
-            if (OperatingSystemInformation.Type.OS_X.equals(operatingSystemInformationService.getOperatingSystemInformation().getType())) {
-                settings.setAudioOutput(Settings.AudioOutput.DEFAULT);
-            } else if (OperatingSystemInformation.Type.LINUX.equals(operatingSystemInformationService.getOperatingSystemInformation().getType())) {
-                settings.setAudioOutput(Settings.AudioOutput.DEVICE);
-            }
-        }
+        // Windows plays on the devices of the audio buses
+        settings.setAudioOutput(Settings.AudioOutput.DEVICE);
 
         if (settings.getAudioRate() == null) {
             settings.setAudioRate(44100 /* or 48000 */);
-        }
-
-        if (settings.getAlsaPeriodSize() == null) {
-            settings.setAlsaPeriodSize(16384);
-        }
-
-        if (settings.getAlsaBufferSize() == null) {
-            settings.setAlsaBufferSize(5);
         }
 
         // The universes of earlier releases, which sent through OLA
@@ -336,32 +335,6 @@ public class DefaultSettingsService implements SettingsService {
         }
 
         return null;
-    }
-
-    private String getBusNameFromId(int id) {
-        return "bus" + (id + 1);
-    }
-
-    @Override
-    public String getAlsaDeviceFromOutputBusUuid(String outputBusUuid) {
-        for (int i = 0; i < settings.getAudioBusList().size(); i++) {
-            AudioBus audioBus = settings.getAudioBusList().get(i);
-
-            logger.debug("Got bus '" + audioBus.getName() + "'");
-
-            if (outputBusUuid != null && outputBusUuid.equals(audioBus.getUuid())) {
-                logger.debug("Found device '" + getBusNameFromId(i) + "'");
-
-                return getBusNameFromId(i);
-            }
-        }
-
-        // Return a default bus, if none is found
-        if (!settings.getAudioBusList().isEmpty()) {
-            return getBusNameFromId(0);
-        }
-
-        return "";
     }
 
     // A composition was renamed: the default composition, the scheduled compositions and the actions of the triggers

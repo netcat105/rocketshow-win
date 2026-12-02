@@ -2,76 +2,80 @@ package com.ascargon.rocketshow.audio;
 
 import org.junit.jupiter.api.Test;
 
-import java.io.BufferedReader;
-import java.io.StringReader;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
 /**
- * The audio devices offered for the audio buses, read from the sound cards of ALSA (/proc/asound/cards).
+ * The audio devices offered for the audio buses, as the device providers of WASAPI tell them.
  */
 class AudioDevicesTest {
 
-    private static List<String> devices(String cards) throws Exception {
-        return DefaultAudioService.readAudioDevices(new BufferedReader(new StringReader(cards))).stream()
-                .map(audioDevice -> audioDevice.getId() + " " + audioDevice.getKey() + ": " + audioDevice.getName())
+    private static final String UMC_ID = "{0.0.0.00000000}.{8f3c2a7e-1111-4c2b-9d1e-0a1b2c3d4e5f}";
+    private static final String SPEAKERS_ID = "{0.0.0.00000000}.{2b6d9c4a-2222-4f1e-8a7b-5c6d7e8f9a0b}";
+
+    private static List<String> devices(List<DefaultAudioService.DeviceInfo> deviceInfos) {
+        return DefaultAudioService.toAudioDevices(deviceInfos).stream()
+                .map(audioDevice -> audioDevice.getName() + " (" + audioDevice.getChannels() + ")")
                 .toList();
     }
 
     @Test
-    void offersTheAudioInterfacesButNotTheBuiltInOutputs() throws Exception {
-        // A Raspberry Pi 4 with an audio interface by USB and a HAT
-        String cards = """
-                 0 [Headphones     ]: bcm2835_headpho - bcm2835 Headphones
-                                      bcm2835 Headphones
-                 1 [vc4hdmi0       ]: vc4-hdmi - vc4-hdmi-0
-                                      vc4-hdmi-0
-                 2 [vc4hdmi1       ]: vc4-hdmi - vc4-hdmi-1
-                                      vc4-hdmi-1
-                 3 [CODEC          ]: USB-Audio - USB Audio CODEC
-                                      Burr-Brown from TI USB Audio CODEC at usb-0000:01:00.0-1.3, full speed
-                 4 [sndrpihifiberry]: HifiberryDacp - snd_rpi_hifiberry_dacplus
-                                      snd_rpi_hifiberry_dacplus
-                """;
+    void offersTheOutputsOfWasapi2() {
+        List<DefaultAudioService.DeviceInfo> deviceInfos = List.of(
+                new DefaultAudioService.DeviceInfo("wasapi2", UMC_ID, "OUT 1-8 (UMC1820)", "audio/x-raw, format=(string)F32LE, rate=(int)48000, channels=(int)8"),
+                new DefaultAudioService.DeviceInfo("wasapi2", SPEAKERS_ID, "Speakers (Realtek(R) Audio)", "audio/x-raw, channels=(int)2"),
+                // The same outputs through the older WASAPI
+                new DefaultAudioService.DeviceInfo("wasapi", UMC_ID, "OUT 1-8 (UMC1820)", "audio/x-raw, channels=(int)8"),
+                new DefaultAudioService.DeviceInfo("wasapi", SPEAKERS_ID, "Speakers (Realtek(R) Audio)", "audio/x-raw, channels=(int)2")
+        );
 
-        assertEquals(List.of(
-                "3 CODEC: USB-Audio - USB Audio CODEC",
-                "4 sndrpihifiberry: HifiberryDacp - snd_rpi_hifiberry_dacplus"
-        ), devices(cards));
+        assertEquals(List.of("OUT 1-8 (UMC1820) (8)", "Speakers (Realtek(R) Audio) (2)"), devices(deviceInfos));
     }
 
     @Test
-    void readsCardsAfterTheTenth() throws Exception {
-        String cards = """
-                10 [Device         ]: USB-Audio - USB Audio Device
-                                      C-Media Electronics Inc. USB Audio Device at usb-0000:01:00.0-1.2, full speed
-                11 [Device_1       ]: USB-Audio - USB Audio Device
-                                      C-Media Electronics Inc. USB Audio Device at usb-0000:01:00.0-1.4, full speed
-                """;
+    void offersTheOutputsOfWasapiWithoutWasapi2() {
+        List<DefaultAudioService.DeviceInfo> deviceInfos = List.of(
+                new DefaultAudioService.DeviceInfo("wasapi", SPEAKERS_ID, "Speakers", "audio/x-raw, channels=(int)[ 1, 6 ]")
+        );
 
-        assertEquals(List.of(
-                "10 Device: USB-Audio - USB Audio Device",
-                "11 Device_1: USB-Audio - USB Audio Device"
-        ), devices(cards));
+        assertEquals(List.of("Speakers (6)"), devices(deviceInfos));
     }
 
     @Test
-    void offersNothingWithoutSoundCards() throws Exception {
-        assertEquals(List.of(), devices("--- no soundcards ---\n"));
+    void offersEachOutputOnce() {
+        List<DefaultAudioService.DeviceInfo> deviceInfos = List.of(
+                new DefaultAudioService.DeviceInfo("wasapi2", SPEAKERS_ID, "Speakers", ""),
+                new DefaultAudioService.DeviceInfo("wasapi2", SPEAKERS_ID, "Speakers", ""),
+                new DefaultAudioService.DeviceInfo("wasapi2", "", "Without ID", "")
+        );
+
+        assertEquals(List.of("Speakers (0)"), devices(deviceInfos));
     }
 
     @Test
-    void namesTheDevicesForAlsa() {
+    void keepsTheDeviceAfterARestart() {
+        assertEquals(AudioDevice.getIdOfKey(UMC_ID), AudioDevice.getIdOfKey(new String(UMC_ID)));
+        assertNotEquals(AudioDevice.getIdOfKey(UMC_ID), AudioDevice.getIdOfKey(SPEAKERS_ID));
+        assertEquals(0, AudioDevice.getIdOfKey(AudioDevice.DEFAULT_KEY));
+        assertNotEquals(0, AudioDevice.getIdOfKey(UMC_ID));
+
+        AudioDevice audioDevice = DefaultAudioService.toAudioDevices(List.of(new DefaultAudioService.DeviceInfo("wasapi2", UMC_ID, "UMC", ""))).getFirst();
+        assertEquals(UMC_ID, audioDevice.getKey());
+        assertEquals(AudioDevice.getIdOfKey(UMC_ID), audioDevice.getId());
+    }
+
+    @Test
+    void namesTheDevicesForGstreamer() {
         AudioDevice audioDevice = new AudioDevice();
-        audioDevice.setKey("Device 1 (USB)");
+        audioDevice.setId(42);
 
-        assertEquals("Device_1_USB", new DefaultAudioService(null).getAudioDeviceAlsaName(audioDevice));
+        assertEquals("device42", new DefaultAudioService().getAudioDeviceElementName(audioDevice));
     }
 
     @Test
-    void readsTheChannelsASoundCardOffers() {
-        // E.g. of a new unit for its self-test, which has no audio settings
+    void readsTheChannelsOfTheCaps() {
         assertEquals(2, DefaultAudioService.getMaxChannels("audio/x-raw, format=(string)S16LE, layout=(string)interleaved, rate=(int)[ 44100, 48000 ], channels=(int)2"));
         assertEquals(8, DefaultAudioService.getMaxChannels("audio/x-raw, format=(string)S32LE, rate=(int)48000, channels=(int)[ 1, 8 ]"));
         assertEquals(6, DefaultAudioService.getMaxChannels("audio/x-raw, channels=(int){ 2, 6 }; audio/x-raw, channels=(int)4, channel-mask=(bitmask)0x0000000000000033"));

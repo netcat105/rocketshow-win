@@ -3,14 +3,15 @@ package com.ascargon.rocketshow.util;
 import com.ascargon.rocketshow.settings.SettingsService;
 import org.apache.commons.compress.archivers.tar.TarArchiveEntry;
 import org.apache.commons.compress.archivers.tar.TarArchiveInputStream;
+import org.apache.commons.compress.archivers.tar.TarArchiveOutputStream;
 import org.apache.commons.compress.compressors.gzip.GzipCompressorInputStream;
+import org.apache.commons.compress.compressors.gzip.GzipCompressorOutputStream;
 import org.apache.commons.io.FileUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import java.io.*;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
 import java.nio.file.Path;
@@ -122,49 +123,77 @@ public class DefaultBackupService implements BackupService {
         return new File(settingsService.getSettings().getBasePath(), RESTORE_DIRECTORY_NAME);
     }
 
-    // Reads what a command writes as errors, so it can't block on a full buffer
-    private static Thread readErrors(Process process, ByteArrayOutputStream errors) {
-        Thread thread = new Thread(() -> {
-            try {
-                process.getErrorStream().transferTo(errors);
-            } catch (IOException e) {
-                // The command ended
-            }
-        });
-        thread.setDaemon(true);
-        thread.start();
-        return thread;
-    }
-
     @Override
     public void create(OutputStream outputStream) throws Exception {
-        // Only back up what exists (e.g. there might be no fixtures yet), because tar fails on missing files
-        String basePath = settingsService.getSettings().getBasePath();
-        List<String> command = new ArrayList<>(List.of("tar", "-czpf", "-"));
-        command.addAll(backedUpFileList.stream()
-                .filter(file -> new File(basePath, file).exists())
-                .toList());
+        // Only back up what exists (e.g. there might be no fixtures yet)
+        Path basePath = Path.of(settingsService.getSettings().getBasePath()).toAbsolutePath().normalize();
 
-        // tar all backed up files
-        // don't use zip, because the file permissions (e.g. execution rights) are not preserved easily with java
-        Process process = new ProcessBuilder(command).directory(new File(basePath)).start();
-        ByteArrayOutputStream errors = new ByteArrayOutputStream();
-        Thread errorReader = readErrors(process, errors);
+        GzipCompressorOutputStream gzip = new GzipCompressorOutputStream(new BufferedOutputStream(outputStream) {
+            // The response is closed by the web server
+            @Override
+            public void close() throws IOException {
+                flush();
+            }
+        });
 
-        try (InputStream backup = process.getInputStream()) {
-            backup.transferTo(outputStream);
-        } catch (IOException e) {
-            // E.g. the download was cancelled
-            process.destroy();
-            throw e;
+        try (TarArchiveOutputStream tar = new TarArchiveOutputStream(gzip)) {
+            tar.setLongFileMode(TarArchiveOutputStream.LONGFILE_POSIX);
+            tar.setBigNumberMode(TarArchiveOutputStream.BIGNUMBER_POSIX);
+
+            for (String name : backedUpFileList) {
+                Path path = basePath.resolve(name);
+
+                if (Files.exists(path, LinkOption.NOFOLLOW_LINKS)) {
+                    addToBackup(tar, basePath, path);
+                }
+            }
+
+            tar.finish();
+        }
+    }
+
+    // A file or a directory with everything in it, with its path below the data folder, like tar names them
+    private static void addToBackup(TarArchiveOutputStream tar, Path basePath, Path path) throws IOException {
+        // Links are left out. A file, which can't be read, throws: the download breaks off, so an incomplete backup
+        // never looks complete.
+        if (Files.isSymbolicLink(path)) {
+            return;
         }
 
-        int exitCode = process.waitFor();
-        errorReader.join();
+        String name = basePath.relativize(path).toString().replace(File.separatorChar, '/');
+        boolean directory = Files.isDirectory(path);
+        TarArchiveEntry entry = new TarArchiveEntry(path.toFile(), directory ? name + "/" : name);
+        entry.setMode(getMode(path, directory));
+        tar.putArchiveEntry(entry);
 
-        // Never let an incomplete backup look complete (e.g. a file could not be read): the download breaks off
-        if (exitCode != 0) {
-            throw new Exception("Could not create the backup: " + errors.toString(StandardCharsets.UTF_8).trim());
+        if (!directory) {
+            Files.copy(path, tar);
+        }
+
+        tar.closeArchiveEntry();
+
+        if (directory) {
+            List<Path> children;
+            try (var stream = Files.list(path)) {
+                children = stream.sorted().toList();
+            }
+
+            for (Path child : children) {
+                addToBackup(tar, basePath, child);
+            }
+        }
+    }
+
+    // The permissions of a file, where the file system has them (not on Windows)
+    private static int getMode(Path path, boolean directory) {
+        try {
+            int mode = 0;
+            for (PosixFilePermission permission : Files.getPosixFilePermissions(path, LinkOption.NOFOLLOW_LINKS)) {
+                mode |= 1 << (8 - permission.ordinal());
+            }
+            return mode;
+        } catch (UnsupportedOperationException | IOException e) {
+            return directory ? 0755 : 0644;
         }
     }
 

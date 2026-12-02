@@ -250,10 +250,7 @@
       "default-composition": "The composition that plays automatically when the device starts and whenever playback is stopped — for example a standby lighting look or a background loop.",
       "monitoring": "Enables real-time activity and level metering for MIDI, audio and lighting, such as the activity indicators on the Start page. Disable it to reduce processing load.",
       "global-play-offset": "Delays playback of this output by the given number of milliseconds (use a negative value to play it earlier) to compensate for latency and keep audio, MIDI, video and lighting in sync.",
-      "video-force-modesetting": "Before a video plays, the display switches to the mode with the width and height of the video, instead of showing the video scaled in the mode the display is in. Try this if videos don't start reliably on a display, e.g. an LED processor. Each video then needs a resolution the display offers.",
       "audio-sample-rate": "Sample rate used by the audio device. Leave at default unless your hardware requires a specific rate.",
-      "alsa-period-size": "Number of audio frames processed per period. Smaller values reduce latency but increase the risk of audio dropouts.",
-      "alsa-buffer-size": "Number of periods in the audio buffer. Larger buffers are more robust against dropouts but add latency.",
       "audio-buses": "Audio buses route the individual audio channels of a composition to specific outputs of your audio device, for example separate monitor and front-of-house mixes.",
       "lighting-universes": "A universe is a single DMX line of up to 512 channels. Each universe is sent over the network with Art-Net or sACN to your lighting nodes or desk.",
       "lighting-send-delay": "Lighting changes that occur within this time window are grouped into a single update before being sent, reducing network and DMX traffic.",
@@ -283,7 +280,8 @@
       "lighting-network-interface": "The network adapter connected to your lighting network. Automatic lets Windows choose, which may be the wrong one on a computer with several adapters.",
       "lighting-protocol": "Art-Net or sACN (E1.31): choose the one your DMX node or lighting desk receives.",
       "lighting-universe-number": "The universe number of the protocol: 0-32767 for Art-Net (net, sub-net and universe as one number), 1-63999 for sACN.",
-      "lighting-destination": "The IP address of the node to send to. Leave it empty to send to all nodes: Art-Net as broadcast, sACN to the multicast address of the universe."
+      "lighting-destination": "The IP address of the node to send to. Leave it empty to send to all nodes: Art-Net as broadcast, sACN to the multicast address of the universe.",
+      "video-display": "The monitor the videos are shown on, full screen. On the primary monitor the video window closes when a composition stops, on another monitor (e.g. a projector) it stays black."
     },
     "default": "Default",
     "system": "System",
@@ -412,13 +410,10 @@
     "lighting-universe-name": "Name",
     "lighting-universe-add": "Add universe",
     "global-play-offset": "Global play offset in milliseconds",
-    "video-force-modesetting": "Switch the display to the resolution of each video",
     "device-in-midi-routing": "MIDI device routing",
     "remote-midi-routing": "Remote MIDI routing",
     "global-midi-mapping": "Global MIDI transformation",
     "audio-sample-rate": "Sample rate",
-    "alsa-period-size": "ALSA period size",
-    "alsa-buffer-size": "ALSA buffer in periods",
     "alsa-period-time": "ALSA period time",
     "lighting-designer-frequency-hertz": "Refresh rate in Hertz",
     "instruments": "Instruments",
@@ -655,7 +650,11 @@
     "lighting-universe-number": "Universe",
     "lighting-destination": "Destination",
     "lighting-destination-broadcast": "Broadcast",
-    "lighting-destination-multicast": "Multicast"
+    "lighting-destination-multicast": "Multicast",
+    "audio-device-default": "Windows default output",
+    "video-display": "Monitor",
+    "video-display-primary": "Primary monitor",
+    "video-display-primary-short": "primary"
   },
   "action": {
     "action": "Action",

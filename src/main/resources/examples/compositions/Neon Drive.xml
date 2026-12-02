@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<composition>
+    <durationMillis>94041</durationMillis>
+    <fileList>
+        <audioFile>
+            <active>true</active>
+            <durationMillis>94041</durationMillis>
+            <loop>false</loop>
+            <name>neon_drive.mp3</name>
+            <offsetMillis>0</offsetMillis>
+            <type>AUDIO</type>
+        </audioFile>
+    </fileList>
+    <name>Neon Drive</name>
+</composition>

@@ -250,10 +250,7 @@
       "default-composition": "设备启动时以及每次停止播放时自动播放的作品，例如待机灯光画面或背景循环。",
       "monitoring": "启用 MIDI、音频和灯光的实时活动与电平监测，例如\"开始\"页面上的活动指示灯。停用可降低处理负载。",
       "global-play-offset": "将此输出的播放延迟指定的毫秒数（负值则提前播放），以补偿延迟并使音频、MIDI、视频和灯光保持同步。",
-      "video-force-modesetting": "播放视频前，显示器会切换到与视频宽度和高度相同的模式，而不是在显示器当前的模式下缩放显示视频。如果视频在某个显示设备（例如 LED 处理器）上无法可靠启动，请尝试此选项。此时每个视频都需要使用显示器提供的分辨率。",
       "audio-sample-rate": "音频设备使用的采样率。除非硬件需要特定采样率，否则请保持默认值。",
-      "alsa-period-size": "每个周期处理的音频帧数。数值越小延迟越低，但音频中断的风险越高。",
-      "alsa-buffer-size": "音频缓冲区中的周期数。缓冲区越大越能抵抗中断，但会增加延迟。",
       "audio-buses": "音频总线将作品的各个音频通道路由到音频设备的特定输出，例如分开的监听和主扩声混音。",
       "lighting-universes": "一个 Universe 是一条最多 512 个通道的 DMX 线路。每个 Universe 通过网络以 Art-Net 或 sACN 发送到灯光节点或控台。",
       "lighting-send-delay": "在此时间窗口内发生的灯光变化会在发送前合并为一次更新，从而减少网络和 DMX 流量。",
@@ -283,7 +280,8 @@
       "lighting-network-interface": "连接到灯光网络的网络适配器。选择“自动”时由 Windows 决定，在有多个适配器的电脑上可能会选错。",
       "lighting-protocol": "Art-Net 或 sACN (E1.31)：选择你的 DMX 节点或灯光控台所接收的协议。",
       "lighting-universe-number": "协议中的 Universe 编号：Art-Net 为 0-32767（Net、Sub-Net 和 Universe 合为一个数字），sACN 为 1-63999。",
-      "lighting-destination": "要发送到的节点 IP 地址。留空则发送到所有节点：Art-Net 使用广播，sACN 发送到该 Universe 的组播地址。"
+      "lighting-destination": "要发送到的节点 IP 地址。留空则发送到所有节点：Art-Net 使用广播，sACN 发送到该 Universe 的组播地址。",
+      "video-display": "全屏显示视频的显示器。在主显示器上，作品停止时视频窗口会关闭；在其他显示器（例如投影仪）上则保持黑屏。"
     },
     "default": "默认",
     "system": "系统",
@@ -411,13 +409,10 @@
     "lighting-universe-name": "名称",
     "lighting-universe-add": "添加宇宙",
     "global-play-offset": "全局播放偏移（毫秒）",
-    "video-force-modesetting": "将显示器切换到每个视频的分辨率",
     "device-in-midi-routing": "MIDI设备路由",
     "remote-midi-routing": "远程MIDI路由",
     "global-midi-mapping": "全局MIDI变换",
     "audio-sample-rate": "采样率",
-    "alsa-period-size": "ALSA周期大小",
-    "alsa-buffer-size": "ALSA缓冲区（周期数）",
     "alsa-period-time": "ALSA周期时间",
     "lighting-designer-frequency-hertz": "刷新率（赫兹）",
     "instruments": "乐器",
@@ -645,7 +640,11 @@
     "lighting-universe-number": "Universe",
     "lighting-destination": "目标地址",
     "lighting-destination-broadcast": "广播",
-    "lighting-destination-multicast": "组播"
+    "lighting-destination-multicast": "组播",
+    "audio-device-default": "Windows 默认输出",
+    "video-display": "显示器",
+    "video-display-primary": "主显示器",
+    "video-display-primary-short": "主"
   },
   "action": {
     "action": "动作",

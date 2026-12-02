@@ -25,7 +25,7 @@ import com.ascargon.rocketshow.settings.TestSettings;
 import com.ascargon.rocketshow.util.ActionExecutionService;
 import com.ascargon.rocketshow.util.OperatingSystemInformation;
 import com.ascargon.rocketshow.util.OperatingSystemInformationService;
-import com.ascargon.rocketshow.video.HdmiService;
+import com.ascargon.rocketshow.video.DisplayService;
 import com.ascargon.rocketshow.video.VideoCompositionFile;
 import org.freedesktop.gstreamer.Buffer;
 import org.freedesktop.gstreamer.Caps;
@@ -89,7 +89,7 @@ class GstreamerTestUnit {
     final DesignerService designerService = mock(DesignerService.class);
     final MidiRouterFactory midiRouterFactory = mock(MidiRouterFactory.class);
     final MidiRouter midiRouter = mock(MidiRouter.class);
-    final HdmiService hdmiService = mock(HdmiService.class);
+    final DisplayService displayService = mock(DisplayService.class);
 
     final AudioDevice fourChannels = audioDevice(1);
     final AudioDevice twoChannels = audioDevice(2);
@@ -123,13 +123,12 @@ class GstreamerTestUnit {
 
         OperatingSystemInformation operatingSystemInformation = new OperatingSystemInformation();
         operatingSystemInformation.setType(OperatingSystemInformation.Type.LINUX);
-        operatingSystemInformation.setSubType(OperatingSystemInformation.SubType.RASPBERRYOS);
         OperatingSystemInformationService operatingSystemInformationService = mock(OperatingSystemInformationService.class);
         when(operatingSystemInformationService.getOperatingSystemInformation()).thenReturn(operatingSystemInformation);
 
         // Sinks capturing what the sound cards would play
         AudioService audioService = mock(AudioService.class);
-        when(audioService.getAudioDeviceAlsaName(any())).thenAnswer(invocation -> invocation.getArgument(0, AudioDevice.class).getKey());
+        when(audioService.getAudioDeviceElementName(any())).thenAnswer(invocation -> invocation.getArgument(0, AudioDevice.class).getKey());
         when(audioService.getChannelCountByAudioDevice(any(), any())).thenAnswer(invocation -> invocation.getArgument(1, AudioDevice.class).getId() == 1 ? 4 : 2);
         when(audioService.getGstAudioSink(any(), anyBoolean())).thenAnswer(invocation -> {
             AudioDevice audioDevice = invocation.getArgument(0);
@@ -151,7 +150,7 @@ class GstreamerTestUnit {
         // A sink watching what the screen would show
         CompositionPipelineBuilder compositionPipelineBuilder = new CompositionPipelineBuilder(settingsService, capabilitiesService,
                 activityNotificationAudioService, mock(ActivityNotificationMidiService.class), operatingSystemInformationService,
-                audioService, midiRouterFactory, hdmiService) {
+                audioService, midiRouterFactory, displayService) {
             @Override
             Element getGstVideoSink() {
                 AppSink sink = (AppSink) ElementFactory.make("appsink", "videosink");

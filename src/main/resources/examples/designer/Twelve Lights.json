@@ -1,0 +1,2123 @@
+{
+  "stageWidthCm": 600,
+  "stageHeightCm": 350,
+  "stageDepthCm": 600,
+  "stageFloorHeightCm": 30,
+  "stageCeilingHeightCm": 5,
+  "stagePillarWidthCm": 20,
+  "masterDimmerValue": 1,
+  "selectedSceneUuids": [],
+  "stepPreviewRunning": false,
+  "stepPreviewStartMillis": 0,
+  "previewPreset": false,
+  "colorDimmersAtFull": true,
+  "compositions": [
+    {
+      "syncType": "audio",
+      "audioFileInLibrary": true,
+      "beatsPerMinute": 100,
+      "timeSignatureUpper": 4,
+      "timeSignatureLower": 4,
+      "snapToGrid": true,
+      "tempoGuessed": false,
+      "gridType": "musical",
+      "gridOffsetMillis": 0,
+      "gridResolution": 1,
+      "durationMillis": 79830,
+      "markers": [
+        {
+          "uuid": "afcdbfe0-41e6-5a4b-88e6-30ef3e8dc531",
+          "name": "Intro",
+          "positionMillis": 0.0,
+          "type": "label"
+        },
+        {
+          "uuid": "f7c43e43-f660-5395-9eb6-6cd5df5e96e9",
+          "name": "Verse 1",
+          "positionMillis": 9600.0,
+          "type": "label"
+        },
+        {
+          "uuid": "ff3361cb-797a-5d7e-8d42-a05bb5f61628",
+          "name": "Chorus 1",
+          "positionMillis": 28800.0,
+          "type": "label"
+        },
+        {
+          "uuid": "7949ff3d-61e8-552d-8e1b-063cfe7934c6",
+          "name": "Verse 2",
+          "positionMillis": 48000.0,
+          "type": "label"
+        },
+        {
+          "uuid": "565a4eeb-8883-5cd4-8265-42d6aead316e",
+          "name": "Chorus 2",
+          "positionMillis": 57600.0,
+          "type": "label"
+        },
+        {
+          "uuid": "4ce1581e-7328-5826-9fef-bc75e20d69bd",
+          "name": "End",
+          "positionMillis": 76800.0,
+          "type": "label"
+        }
+      ],
+      "scenePlaybackRegions": [
+        {
+          "sceneUuid": "ddf881d5-d0c3-5a57-959e-13b12a6224d6",
+          "startMillis": 0.0,
+          "endMillis": 9600.0,
+          "trackUuid": "b95ed84d-dc56-5180-a9a6-4f90c26be61b"
+        },
+        {
+          "sceneUuid": "401e4685-355f-5059-adee-3104ff434c1c",
+          "startMillis": 9600.0,
+          "endMillis": 28800.0,
+          "trackUuid": "b95ed84d-dc56-5180-a9a6-4f90c26be61b"
+        },
+        {
+          "sceneUuid": "9716d6a9-376d-58b2-850d-f9a16a0432ce",
+          "startMillis": 9600.0,
+          "endMillis": 28800.0,
+          "trackUuid": "3e2c14f9-988e-58b3-ae3b-867ef9026a05"
+        },
+        {
+          "sceneUuid": "2e17998d-f439-5228-9c1c-aaca275d6248",
+          "startMillis": 28800.0,
+          "endMillis": 48000.0,
+          "trackUuid": "b95ed84d-dc56-5180-a9a6-4f90c26be61b"
+        },
+        {
+          "sceneUuid": "533fd64f-c4eb-5b64-ae5f-3cee6a2f6477",
+          "startMillis": 28800.0,
+          "endMillis": 48000.0,
+          "trackUuid": "3e2c14f9-988e-58b3-ae3b-867ef9026a05"
+        },
+        {
+          "sceneUuid": "f3c14d28-09f0-5a9c-aeaa-b08defb27bbf",
+          "startMillis": 28800.0,
+          "endMillis": 31200.0,
+          "trackUuid": "5cf614ad-c3d3-52a5-8cca-4655bb9097f5"
+        },
+        {
+          "sceneUuid": "401e4685-355f-5059-adee-3104ff434c1c",
+          "startMillis": 48000.0,
+          "endMillis": 57600.0,
+          "trackUuid": "b95ed84d-dc56-5180-a9a6-4f90c26be61b"
+        },
+        {
+          "sceneUuid": "9716d6a9-376d-58b2-850d-f9a16a0432ce",
+          "startMillis": 48000.0,
+          "endMillis": 57600.0,
+          "trackUuid": "3e2c14f9-988e-58b3-ae3b-867ef9026a05"
+        },
+        {
+          "sceneUuid": "2e17998d-f439-5228-9c1c-aaca275d6248",
+          "startMillis": 57600.0,
+          "endMillis": 76800.0,
+          "trackUuid": "b95ed84d-dc56-5180-a9a6-4f90c26be61b"
+        },
+        {
+          "sceneUuid": "533fd64f-c4eb-5b64-ae5f-3cee6a2f6477",
+          "startMillis": 57600.0,
+          "endMillis": 76800.0,
+          "trackUuid": "3e2c14f9-988e-58b3-ae3b-867ef9026a05"
+        },
+        {
+          "sceneUuid": "f3c14d28-09f0-5a9c-aeaa-b08defb27bbf",
+          "startMillis": 57600.0,
+          "endMillis": 60000.0,
+          "trackUuid": "5cf614ad-c3d3-52a5-8cca-4655bb9097f5"
+        },
+        {
+          "sceneUuid": "e0f21215-4979-556b-b2e7-4f48683738e4",
+          "startMillis": 74400.0,
+          "endMillis": 76800.0,
+          "trackUuid": "5cf614ad-c3d3-52a5-8cca-4655bb9097f5"
+        },
+        {
+          "sceneUuid": "4313ed41-92ab-5be9-9244-37f4f20f16f4",
+          "startMillis": 76800.0,
+          "endMillis": 79800.0,
+          "trackUuid": "b95ed84d-dc56-5180-a9a6-4f90c26be61b"
+        },
+        {
+          "sceneUuid": "33657377-b518-5f89-927b-dd76c2d6c320",
+          "startMillis": 76800.0,
+          "endMillis": 79800.0,
+          "trackUuid": "3e2c14f9-988e-58b3-ae3b-867ef9026a05"
+        },
+        {
+          "sceneUuid": "f3c14d28-09f0-5a9c-aeaa-b08defb27bbf",
+          "startMillis": 76800.0,
+          "endMillis": 79200.0,
+          "trackUuid": "5cf614ad-c3d3-52a5-8cca-4655bb9097f5"
+        }
+      ],
+      "uuid": "9c681f3d-a037-56d3-86be-6927c97c36a8",
+      "name": "Twelve Lights",
+      "audioFileName": "twelve_lights.mp3",
+      "tracks": [
+        {
+          "uuid": "b95ed84d-dc56-5180-a9a6-4f90c26be61b",
+          "name": "PARs",
+          "hidden": false,
+          "solo": false
+        },
+        {
+          "uuid": "3e2c14f9-988e-58b3-ae3b-867ef9026a05",
+          "name": "Moving heads",
+          "hidden": false,
+          "solo": false
+        },
+        {
+          "uuid": "5cf614ad-c3d3-52a5-8cca-4655bb9097f5",
+          "name": "Blinders",
+          "hidden": false,
+          "solo": false
+        }
+      ]
+    }
+  ],
+  "fixtureProfiles": [
+    {
+      "createdFromFile": false,
+      "categories": [
+        "Moving Head",
+        "Color Changer"
+      ],
+      "availableChannels": {
+        "Pan": {
+          "fineChannelAliases": [
+            "Pan fine"
+          ],
+          "capabilities": [],
+          "defaultValue": "50%",
+          "capability": {
+            "dmxRange": [],
+            "type": "Pan",
+            "angleStart": "0deg",
+            "angleEnd": "630deg"
+          }
+        },
+        "Tilt": {
+          "fineChannelAliases": [
+            "Tilt fine"
+          ],
+          "capabilities": [],
+          "defaultValue": "50%",
+          "capability": {
+            "dmxRange": [],
+            "type": "Tilt",
+            "angleStart": "0deg",
+            "angleEnd": "220deg"
+          }
+        },
+        "Pan/Tilt Speed": {
+          "fineChannelAliases": [],
+          "capabilities": [],
+          "capability": {
+            "dmxRange": [],
+            "type": "PanTiltSpeed"
+          }
+        },
+        "Dimmer": {
+          "fineChannelAliases": [],
+          "capabilities": [],
+          "capability": {
+            "dmxRange": [],
+            "type": "Intensity"
+          }
+        },
+        "Red": {
+          "fineChannelAliases": [],
+          "capabilities": [],
+          "capability": {
+            "dmxRange": [],
+            "type": "ColorIntensity",
+            "color": "Red"
+          }
+        },
+        "Green": {
+          "fineChannelAliases": [],
+          "capabilities": [],
+          "capability": {
+            "dmxRange": [],
+            "type": "ColorIntensity",
+            "color": "Green"
+          }
+        },
+        "Blue": {
+          "fineChannelAliases": [],
+          "capabilities": [],
+          "capability": {
+            "dmxRange": [],
+            "type": "ColorIntensity",
+            "color": "Blue"
+          }
+        },
+        "White": {
+          "fineChannelAliases": [],
+          "capabilities": [],
+          "capability": {
+            "dmxRange": [],
+            "type": "ColorIntensity",
+            "color": "White"
+          }
+        },
+        "Color Temperature": {
+          "fineChannelAliases": [],
+          "capabilities": [
+            {
+              "dmxRange": [
+                0,
+                35
+              ],
+              "type": "ShutterStrobe"
+            },
+            {
+              "dmxRange": [
+                36,
+                55
+              ],
+              "type": "ColorTemperature"
+            },
+            {
+              "dmxRange": [
+                56,
+                75
+              ],
+              "type": "ColorTemperature"
+            },
+            {
+              "dmxRange": [
+                76,
+                95
+              ],
+              "type": "ColorTemperature"
+            },
+            {
+              "dmxRange": [
+                96,
+                115
+              ],
+              "type": "ColorTemperature"
+            },
+            {
+              "dmxRange": [
+                116,
+                135
+              ],
+              "type": "ColorTemperature"
+            },
+            {
+              "dmxRange": [
+                136,
+                175
+              ],
+              "type": "ColorTemperature"
+            },
+            {
+              "dmxRange": [
+                176,
+                195
+              ],
+              "type": "ColorTemperature"
+            },
+            {
+              "dmxRange": [
+                196,
+                215
+              ],
+              "type": "ColorTemperature"
+            },
+            {
+              "dmxRange": [
+                216,
+                235
+              ],
+              "type": "ColorTemperature"
+            },
+            {
+              "dmxRange": [
+                236,
+                255
+              ],
+              "type": "ColorTemperature"
+            }
+          ]
+        },
+        "Constant Color": {
+          "fineChannelAliases": [],
+          "capabilities": [
+            {
+              "dmxRange": [
+                0,
+                14
+              ],
+              "type": "ShutterStrobe"
+            },
+            {
+              "dmxRange": [
+                15,
+                255
+              ],
+              "type": "ColorPreset",
+              "comment": "One of 28 preprogrammed colors"
+            }
+          ]
+        },
+        "Strobe": {
+          "fineChannelAliases": [],
+          "capabilities": [
+            {
+              "dmxRange": [
+                0,
+                19
+              ],
+              "type": "NoFunction"
+            },
+            {
+              "dmxRange": [
+                20,
+                255
+              ],
+              "type": "ShutterStrobe"
+            }
+          ]
+        },
+        "Special Functions": {
+          "fineChannelAliases": [],
+          "capabilities": [
+            {
+              "dmxRange": [
+                0,
+                99
+              ],
+              "type": "NoFunction"
+            },
+            {
+              "dmxRange": [
+                100,
+                199
+              ],
+              "type": "Maintenance",
+              "comment": "Sound control"
+            },
+            {
+              "dmxRange": [
+                200,
+                255
+              ],
+              "type": "Maintenance",
+              "comment": "Reset"
+            }
+          ]
+        }
+      },
+      "templateChannels": {},
+      "wheels": {},
+      "modes": [
+        {
+          "channels": [
+            {
+              "repeatFor": [],
+              "templateChannels": [],
+              "name": "Pan"
+            },
+            {
+              "repeatFor": [],
+              "templateChannels": [],
+              "name": "Tilt"
+            },
+            {
+              "repeatFor": [],
+              "templateChannels": [],
+              "name": "Pan/Tilt Speed"
+            },
+            {
+              "repeatFor": [],
+              "templateChannels": [],
+              "name": "Dimmer"
+            },
+            {
+              "repeatFor": [],
+              "templateChannels": [],
+              "name": "Red"
+            },
+            {
+              "repeatFor": [],
+              "templateChannels": [],
+              "name": "Green"
+            },
+            {
+              "repeatFor": [],
+              "templateChannels": [],
+              "name": "Blue"
+            },
+            {
+              "repeatFor": [],
+              "templateChannels": [],
+              "name": "White"
+            },
+            {
+              "repeatFor": [],
+              "templateChannels": [],
+              "name": "Strobe"
+            }
+          ],
+          "name": "9-Channel",
+          "shortName": "9ch"
+        },
+        {
+          "channels": [
+            {
+              "repeatFor": [],
+              "templateChannels": [],
+              "name": "Pan"
+            },
+            {
+              "repeatFor": [],
+              "templateChannels": [],
+              "name": "Pan fine"
+            },
+            {
+              "repeatFor": [],
+              "templateChannels": [],
+              "name": "Tilt"
+            },
+            {
+              "repeatFor": [],
+              "templateChannels": [],
+              "name": "Tilt fine"
+            },
+            {
+              "repeatFor": [],
+              "templateChannels": [],
+              "name": "Pan/Tilt Speed"
+            },
+            {
+              "repeatFor": [],
+              "templateChannels": [],
+              "name": "Dimmer"
+            },
+            {
+              "repeatFor": [],
+              "templateChannels": [],
+              "name": "Red"
+            },
+            {
+              "repeatFor": [],
+              "templateChannels": [],
+              "name": "Green"
+            },
+            {
+              "repeatFor": [],
+              "templateChannels": [],
+              "name": "Blue"
+            },
+            {
+              "repeatFor": [],
+              "templateChannels": [],
+              "name": "White"
+            },
+            {
+              "repeatFor": [],
+              "templateChannels": [],
+              "name": "Color Temperature"
+            },
+            {
+              "repeatFor": [],
+              "templateChannels": [],
+              "name": "Constant Color"
+            },
+            {
+              "repeatFor": [],
+              "templateChannels": [],
+              "name": "Strobe"
+            },
+            {
+              "repeatFor": [],
+              "templateChannels": [],
+              "name": "Special Functions"
+            }
+          ],
+          "name": "14-Channel",
+          "shortName": "14ch"
+        }
+      ],
+      "uuid": "stairville/mh-100",
+      "name": "MH-100",
+      "manufacturerName": "Stairville",
+      "manufacturerShortName": "stairville"
+    },
+    {
+      "createdFromFile": false,
+      "categories": [
+        "Color Changer"
+      ],
+      "availableChannels": {
+        "Dimmer": {
+          "fineChannelAliases": [],
+          "capabilities": [],
+          "capability": {
+            "dmxRange": [],
+            "type": "Intensity"
+          }
+        },
+        "Red": {
+          "fineChannelAliases": [],
+          "capabilities": [],
+          "capability": {
+            "dmxRange": [],
+            "type": "ColorIntensity",
+            "color": "Red"
+          }
+        },
+        "Green": {
+          "fineChannelAliases": [],
+          "capabilities": [],
+          "capability": {
+            "dmxRange": [],
+            "type": "ColorIntensity",
+            "color": "Green"
+          }
+        },
+        "Blue": {
+          "fineChannelAliases": [],
+          "capabilities": [],
+          "capability": {
+            "dmxRange": [],
+            "type": "ColorIntensity",
+            "color": "Blue"
+          }
+        },
+        "White": {
+          "fineChannelAliases": [],
+          "capabilities": [],
+          "capability": {
+            "dmxRange": [],
+            "type": "ColorIntensity",
+            "color": "White"
+          }
+        },
+        "Strobe": {
+          "fineChannelAliases": [],
+          "capabilities": [
+            {
+              "dmxRange": [
+                0,
+                9
+              ],
+              "type": "ShutterStrobe",
+              "shutterEffect": "Open"
+            },
+            {
+              "dmxRange": [
+                10,
+                255
+              ],
+              "type": "ShutterStrobe",
+              "shutterEffect": "Strobe",
+              "speedStart": "1Hz",
+              "speedEnd": "20Hz"
+            }
+          ]
+        }
+      },
+      "templateChannels": {},
+      "wheels": {},
+      "modes": [
+        {
+          "channels": [
+            {
+              "repeatFor": [],
+              "templateChannels": [],
+              "name": "Dimmer"
+            },
+            {
+              "repeatFor": [],
+              "templateChannels": [],
+              "name": "Red"
+            },
+            {
+              "repeatFor": [],
+              "templateChannels": [],
+              "name": "Green"
+            },
+            {
+              "repeatFor": [],
+              "templateChannels": [],
+              "name": "Blue"
+            },
+            {
+              "repeatFor": [],
+              "templateChannels": [],
+              "name": "White"
+            },
+            {
+              "repeatFor": [],
+              "templateChannels": [],
+              "name": "Strobe"
+            }
+          ],
+          "name": "6-Channel",
+          "shortName": "6ch"
+        }
+      ],
+      "uuid": "generic/example-led-par-rgbw",
+      "name": "LED PAR RGBW (example)",
+      "manufacturerName": "Generic",
+      "manufacturerShortName": "generic"
+    },
+    {
+      "createdFromFile": false,
+      "categories": [
+        "Blinder",
+        "Strobe"
+      ],
+      "availableChannels": {
+        "Dimmer": {
+          "fineChannelAliases": [],
+          "capabilities": [],
+          "capability": {
+            "dmxRange": [],
+            "type": "Intensity"
+          }
+        },
+        "Strobe": {
+          "fineChannelAliases": [],
+          "capabilities": [
+            {
+              "dmxRange": [
+                0,
+                9
+              ],
+              "type": "ShutterStrobe",
+              "shutterEffect": "Open"
+            },
+            {
+              "dmxRange": [
+                10,
+                255
+              ],
+              "type": "ShutterStrobe",
+              "shutterEffect": "Strobe",
+              "speedStart": "1Hz",
+              "speedEnd": "20Hz"
+            }
+          ]
+        }
+      },
+      "templateChannels": {},
+      "wheels": {},
+      "modes": [
+        {
+          "channels": [
+            {
+              "repeatFor": [],
+              "templateChannels": [],
+              "name": "Dimmer"
+            },
+            {
+              "repeatFor": [],
+              "templateChannels": [],
+              "name": "Strobe"
+            }
+          ],
+          "name": "2-Channel",
+          "shortName": "2ch"
+        }
+      ],
+      "uuid": "generic/example-led-blinder",
+      "name": "LED Blinder (example)",
+      "manufacturerName": "Generic",
+      "manufacturerShortName": "generic"
+    }
+  ],
+  "fixtures": [
+    {
+      "dmxFirstChannel": 0,
+      "positioning": "topBack",
+      "positionX": 0,
+      "positionY": 0,
+      "positionZ": 0,
+      "rotationX": 0,
+      "rotationY": 0,
+      "rotationZ": 0,
+      "uuid": "f213a533-1e72-576f-8457-df324f710a18",
+      "profileUuid": "stairville/mh-100",
+      "name": "Moving head 1",
+      "dmxUniverseUuid": "f869189e-4068-4800-a61f-66a1499946fd",
+      "modeShortName": "9ch"
+    },
+    {
+      "dmxFirstChannel": 9,
+      "positioning": "topBack",
+      "positionX": 0,
+      "positionY": 0,
+      "positionZ": 0,
+      "rotationX": 0,
+      "rotationY": 0,
+      "rotationZ": 0,
+      "uuid": "88eabea0-e778-5243-b1ac-ad92ca722f57",
+      "profileUuid": "stairville/mh-100",
+      "name": "Moving head 2",
+      "dmxUniverseUuid": "f869189e-4068-4800-a61f-66a1499946fd",
+      "modeShortName": "9ch"
+    },
+    {
+      "dmxFirstChannel": 18,
+      "positioning": "topBack",
+      "positionX": 0,
+      "positionY": 0,
+      "positionZ": 0,
+      "rotationX": 0,
+      "rotationY": 0,
+      "rotationZ": 0,
+      "uuid": "64310a9c-5d63-5fc2-8a0d-f981d92fd2e8",
+      "profileUuid": "stairville/mh-100",
+      "name": "Moving head 3",
+      "dmxUniverseUuid": "f869189e-4068-4800-a61f-66a1499946fd",
+      "modeShortName": "9ch"
+    },
+    {
+      "dmxFirstChannel": 27,
+      "positioning": "topBack",
+      "positionX": 0,
+      "positionY": 0,
+      "positionZ": 0,
+      "rotationX": 0,
+      "rotationY": 0,
+      "rotationZ": 0,
+      "uuid": "611e6902-f26c-50d5-9535-4d42628187ef",
+      "profileUuid": "stairville/mh-100",
+      "name": "Moving head 4",
+      "dmxUniverseUuid": "f869189e-4068-4800-a61f-66a1499946fd",
+      "modeShortName": "9ch"
+    },
+    {
+      "dmxFirstChannel": 36,
+      "positioning": "topFront",
+      "positionX": 0,
+      "positionY": 0,
+      "positionZ": 0,
+      "rotationX": 0,
+      "rotationY": 0,
+      "rotationZ": 0,
+      "uuid": "89a7230c-ad81-51c0-90c8-73a4fb813bc8",
+      "profileUuid": "generic/example-led-par-rgbw",
+      "name": "PAR 1",
+      "dmxUniverseUuid": "f869189e-4068-4800-a61f-66a1499946fd",
+      "modeShortName": "6ch"
+    },
+    {
+      "dmxFirstChannel": 42,
+      "positioning": "topFront",
+      "positionX": 0,
+      "positionY": 0,
+      "positionZ": 0,
+      "rotationX": 0,
+      "rotationY": 0,
+      "rotationZ": 0,
+      "uuid": "05f61755-7329-5aa6-b1ed-0539b930fd8e",
+      "profileUuid": "generic/example-led-par-rgbw",
+      "name": "PAR 2",
+      "dmxUniverseUuid": "f869189e-4068-4800-a61f-66a1499946fd",
+      "modeShortName": "6ch"
+    },
+    {
+      "dmxFirstChannel": 48,
+      "positioning": "topFront",
+      "positionX": 0,
+      "positionY": 0,
+      "positionZ": 0,
+      "rotationX": 0,
+      "rotationY": 0,
+      "rotationZ": 0,
+      "uuid": "1ed28631-5eee-52aa-83c7-39ba7b10df18",
+      "profileUuid": "generic/example-led-par-rgbw",
+      "name": "PAR 3",
+      "dmxUniverseUuid": "f869189e-4068-4800-a61f-66a1499946fd",
+      "modeShortName": "6ch"
+    },
+    {
+      "dmxFirstChannel": 54,
+      "positioning": "topFront",
+      "positionX": 0,
+      "positionY": 0,
+      "positionZ": 0,
+      "rotationX": 0,
+      "rotationY": 0,
+      "rotationZ": 0,
+      "uuid": "7db70b26-330f-5f09-ac2f-69923d2ece0a",
+      "profileUuid": "generic/example-led-par-rgbw",
+      "name": "PAR 4",
+      "dmxUniverseUuid": "f869189e-4068-4800-a61f-66a1499946fd",
+      "modeShortName": "6ch"
+    },
+    {
+      "dmxFirstChannel": 60,
+      "positioning": "bottomFront",
+      "positionX": 0,
+      "positionY": 0,
+      "positionZ": 0,
+      "rotationX": 0,
+      "rotationY": 0,
+      "rotationZ": 0,
+      "uuid": "64bd3493-774a-5c8e-aa1c-ece8ad1f9dcb",
+      "profileUuid": "generic/example-led-blinder",
+      "name": "Blinder 1",
+      "dmxUniverseUuid": "f869189e-4068-4800-a61f-66a1499946fd",
+      "modeShortName": "2ch"
+    },
+    {
+      "dmxFirstChannel": 62,
+      "positioning": "bottomFront",
+      "positionX": 0,
+      "positionY": 0,
+      "positionZ": 0,
+      "rotationX": 0,
+      "rotationY": 0,
+      "rotationZ": 0,
+      "uuid": "3a07c538-731f-5796-9846-244f127c3813",
+      "profileUuid": "generic/example-led-blinder",
+      "name": "Blinder 2",
+      "dmxUniverseUuid": "f869189e-4068-4800-a61f-66a1499946fd",
+      "modeShortName": "2ch"
+    },
+    {
+      "dmxFirstChannel": 64,
+      "positioning": "bottomFront",
+      "positionX": 0,
+      "positionY": 0,
+      "positionZ": 0,
+      "rotationX": 0,
+      "rotationY": 0,
+      "rotationZ": 0,
+      "uuid": "b05ed023-d4c2-5e03-9fcd-6974bde855a5",
+      "profileUuid": "generic/example-led-blinder",
+      "name": "Blinder 3",
+      "dmxUniverseUuid": "f869189e-4068-4800-a61f-66a1499946fd",
+      "modeShortName": "2ch"
+    },
+    {
+      "dmxFirstChannel": 66,
+      "positioning": "bottomFront",
+      "positionX": 0,
+      "positionY": 0,
+      "positionZ": 0,
+      "rotationX": 0,
+      "rotationY": 0,
+      "rotationZ": 0,
+      "uuid": "c2595a38-a963-5f54-8d54-afca5bcbf095",
+      "profileUuid": "generic/example-led-blinder",
+      "name": "Blinder 4",
+      "dmxUniverseUuid": "f869189e-4068-4800-a61f-66a1499946fd",
+      "modeShortName": "2ch"
+    }
+  ],
+  "presetFixtures": [
+    {
+      "fixtureUuid": "f213a533-1e72-576f-8457-df324f710a18",
+      "sortIndex": 0
+    },
+    {
+      "fixtureUuid": "88eabea0-e778-5243-b1ac-ad92ca722f57",
+      "sortIndex": 1
+    },
+    {
+      "fixtureUuid": "64310a9c-5d63-5fc2-8a0d-f981d92fd2e8",
+      "sortIndex": 2
+    },
+    {
+      "fixtureUuid": "611e6902-f26c-50d5-9535-4d42628187ef",
+      "sortIndex": 3
+    },
+    {
+      "fixtureUuid": "89a7230c-ad81-51c0-90c8-73a4fb813bc8",
+      "sortIndex": 4
+    },
+    {
+      "fixtureUuid": "05f61755-7329-5aa6-b1ed-0539b930fd8e",
+      "sortIndex": 5
+    },
+    {
+      "fixtureUuid": "1ed28631-5eee-52aa-83c7-39ba7b10df18",
+      "sortIndex": 6
+    },
+    {
+      "fixtureUuid": "7db70b26-330f-5f09-ac2f-69923d2ece0a",
+      "sortIndex": 7
+    },
+    {
+      "fixtureUuid": "64bd3493-774a-5c8e-aa1c-ece8ad1f9dcb",
+      "sortIndex": 8
+    },
+    {
+      "fixtureUuid": "3a07c538-731f-5796-9846-244f127c3813",
+      "sortIndex": 9
+    },
+    {
+      "fixtureUuid": "b05ed023-d4c2-5e03-9fcd-6974bde855a5",
+      "sortIndex": 10
+    },
+    {
+      "fixtureUuid": "c2595a38-a963-5f54-8d54-afca5bcbf095",
+      "sortIndex": 11
+    }
+  ],
+  "universes": [],
+  "scenes": [
+    {
+      "sortIndex": 0,
+      "colorAuto": false,
+      "expanded": false,
+      "presetUuids": [
+        "935ffc21-7e20-536d-bb21-a28f0a62b178"
+      ],
+      "dimmer": 0.6,
+      "fadeInMillis": 9600.0,
+      "fadeOutMillis": 0,
+      "fadeInCurve": "linear",
+      "fadeOutCurve": "linear",
+      "uuid": "ddf881d5-d0c3-5a57-959e-13b12a6224d6",
+      "name": "Intro",
+      "color": "#3355ff"
+    },
+    {
+      "sortIndex": 1,
+      "colorAuto": false,
+      "expanded": false,
+      "presetUuids": [
+        "82c2b05a-3d49-5936-b6f3-58132ca46384"
+      ],
+      "dimmer": 1,
+      "fadeInMillis": 600.0,
+      "fadeOutMillis": 0,
+      "fadeInCurve": "linear",
+      "fadeOutCurve": "linear",
+      "uuid": "401e4685-355f-5059-adee-3104ff434c1c",
+      "name": "Verse",
+      "color": "#ff9933"
+    },
+    {
+      "sortIndex": 2,
+      "colorAuto": false,
+      "expanded": false,
+      "presetUuids": [
+        "2bb6dc9e-0b25-5f7e-8dee-35ef689d6fd5"
+      ],
+      "dimmer": 1,
+      "fadeInMillis": 0,
+      "fadeOutMillis": 0,
+      "fadeInCurve": "linear",
+      "fadeOutCurve": "linear",
+      "uuid": "2e17998d-f439-5228-9c1c-aaca275d6248",
+      "name": "Chorus chase",
+      "color": "#ff33cc"
+    },
+    {
+      "sortIndex": 3,
+      "colorAuto": false,
+      "expanded": false,
+      "presetUuids": [
+        "d6bc4e6e-e0df-5ee6-9120-53182e3f6b23"
+      ],
+      "dimmer": 1,
+      "fadeInMillis": 0,
+      "fadeOutMillis": 2500,
+      "fadeInCurve": "linear",
+      "fadeOutCurve": "linear",
+      "uuid": "4313ed41-92ab-5be9-9244-37f4f20f16f4",
+      "name": "End white",
+      "color": "#ffffff"
+    },
+    {
+      "sortIndex": 4,
+      "colorAuto": false,
+      "expanded": false,
+      "presetUuids": [
+        "5d382883-85ae-5fbb-8e8c-372f9d2163e0"
+      ],
+      "dimmer": 1,
+      "fadeInMillis": 1200.0,
+      "fadeOutMillis": 0,
+      "fadeInCurve": "linear",
+      "fadeOutCurve": "linear",
+      "uuid": "9716d6a9-376d-58b2-850d-f9a16a0432ce",
+      "name": "Heads fan",
+      "color": "#ffaa00"
+    },
+    {
+      "sortIndex": 5,
+      "colorAuto": false,
+      "expanded": false,
+      "presetUuids": [
+        "799dfba5-4447-5206-a9f8-2128c5be618a"
+      ],
+      "dimmer": 1,
+      "fadeInMillis": 0,
+      "fadeOutMillis": 0,
+      "fadeInCurve": "linear",
+      "fadeOutCurve": "linear",
+      "uuid": "533fd64f-c4eb-5b64-ae5f-3cee6a2f6477",
+      "name": "Heads circle",
+      "color": "#9933ff"
+    },
+    {
+      "sortIndex": 6,
+      "colorAuto": false,
+      "expanded": false,
+      "presetUuids": [
+        "5335a46b-1cec-5c89-a8f0-831da943f5f2"
+      ],
+      "dimmer": 1,
+      "fadeInMillis": 0,
+      "fadeOutMillis": 2500,
+      "fadeInCurve": "linear",
+      "fadeOutCurve": "linear",
+      "uuid": "33657377-b518-5f89-927b-dd76c2d6c320",
+      "name": "Heads audience",
+      "color": "#eeeeff"
+    },
+    {
+      "sortIndex": 7,
+      "colorAuto": false,
+      "expanded": false,
+      "presetUuids": [
+        "67d37a85-e00c-560f-a3a6-f35e61bafa63"
+      ],
+      "dimmer": 1,
+      "fadeInMillis": 0,
+      "fadeOutMillis": 2160.0,
+      "fadeInCurve": "linear",
+      "fadeOutCurve": "linear",
+      "uuid": "f3c14d28-09f0-5a9c-aeaa-b08defb27bbf",
+      "name": "Blinder hit",
+      "color": "#ffee88"
+    },
+    {
+      "sortIndex": 8,
+      "colorAuto": false,
+      "expanded": false,
+      "presetUuids": [
+        "afe374e8-51eb-51c9-83cb-697ed7db0df7"
+      ],
+      "dimmer": 1,
+      "fadeInMillis": 0,
+      "fadeOutMillis": 0,
+      "fadeInCurve": "linear",
+      "fadeOutCurve": "linear",
+      "uuid": "e0f21215-4979-556b-b2e7-4f48683738e4",
+      "name": "Strobe",
+      "color": "#ffffaa"
+    }
+  ],
+  "presets": [
+    {
+      "sortIndex": 0,
+      "colorAuto": true,
+      "fixtures": [
+        {
+          "fixtureUuid": "89a7230c-ad81-51c0-90c8-73a4fb813bc8"
+        },
+        {
+          "fixtureUuid": "05f61755-7329-5aa6-b1ed-0539b930fd8e"
+        },
+        {
+          "fixtureUuid": "1ed28631-5eee-52aa-83c7-39ba7b10df18"
+        },
+        {
+          "fixtureUuid": "7db70b26-330f-5f09-ac2f-69923d2ece0a"
+        }
+      ],
+      "fixtureFolders": [],
+      "useGlobalFixtureOrder": true,
+      "fixtureChannelValues": [],
+      "fixtureCapabilityValues": [
+        {
+          "type": "ColorIntensity",
+          "valuePercentage": 0,
+          "color": "Red"
+        },
+        {
+          "type": "ColorIntensity",
+          "valuePercentage": 0.25,
+          "color": "Green"
+        },
+        {
+          "type": "ColorIntensity",
+          "valuePercentage": 1,
+          "color": "Blue"
+        },
+        {
+          "type": "ColorIntensity",
+          "valuePercentage": 0,
+          "color": "White"
+        },
+        {
+          "type": "Intensity",
+          "valuePercentage": 1.0
+        }
+      ],
+      "steps": [
+        {
+          "startMillis": 0,
+          "transitionCurve": "linear",
+          "fixtureChannelValues": [],
+          "fixtureCapabilityValues": [
+            {
+              "type": "ColorIntensity",
+              "valuePercentage": 0,
+              "color": "Red"
+            },
+            {
+              "type": "ColorIntensity",
+              "valuePercentage": 0.25,
+              "color": "Green"
+            },
+            {
+              "type": "ColorIntensity",
+              "valuePercentage": 1,
+              "color": "Blue"
+            },
+            {
+              "type": "ColorIntensity",
+              "valuePercentage": 0,
+              "color": "White"
+            },
+            {
+              "type": "Intensity",
+              "valuePercentage": 1.0
+            }
+          ],
+          "effectAmounts": [],
+          "uuid": "7fba6342-1f0d-5a0f-9f17-8c22255ef5f3"
+        }
+      ],
+      "stepsLoop": false,
+      "stepsPhasingMode": "millis",
+      "stepsPhasingMillis": 0,
+      "stepsPhasingCycles": 1,
+      "stepsPhasingGroupSize": 1,
+      "stepsOrder": "forward",
+      "effects": [],
+      "mirrorPan": false,
+      "mirrorTilt": false,
+      "fadeInMillis": 0,
+      "fadeOutMillis": 0,
+      "fadeInCurve": "linear",
+      "fadeOutCurve": "linear",
+      "uuid": "935ffc21-7e20-536d-bb21-a28f0a62b178",
+      "name": "PARs blue"
+    },
+    {
+      "sortIndex": 1,
+      "colorAuto": true,
+      "fixtures": [
+        {
+          "fixtureUuid": "89a7230c-ad81-51c0-90c8-73a4fb813bc8"
+        },
+        {
+          "fixtureUuid": "05f61755-7329-5aa6-b1ed-0539b930fd8e"
+        },
+        {
+          "fixtureUuid": "1ed28631-5eee-52aa-83c7-39ba7b10df18"
+        },
+        {
+          "fixtureUuid": "7db70b26-330f-5f09-ac2f-69923d2ece0a"
+        }
+      ],
+      "fixtureFolders": [],
+      "useGlobalFixtureOrder": true,
+      "fixtureChannelValues": [],
+      "fixtureCapabilityValues": [
+        {
+          "type": "ColorIntensity",
+          "valuePercentage": 1,
+          "color": "Red"
+        },
+        {
+          "type": "ColorIntensity",
+          "valuePercentage": 0.45,
+          "color": "Green"
+        },
+        {
+          "type": "ColorIntensity",
+          "valuePercentage": 0.05,
+          "color": "Blue"
+        },
+        {
+          "type": "ColorIntensity",
+          "valuePercentage": 0.3,
+          "color": "White"
+        },
+        {
+          "type": "Intensity",
+          "valuePercentage": 1.0
+        }
+      ],
+      "steps": [
+        {
+          "startMillis": 0,
+          "transitionCurve": "linear",
+          "fixtureChannelValues": [],
+          "fixtureCapabilityValues": [
+            {
+              "type": "ColorIntensity",
+              "valuePercentage": 1,
+              "color": "Red"
+            },
+            {
+              "type": "ColorIntensity",
+              "valuePercentage": 0.45,
+              "color": "Green"
+            },
+            {
+              "type": "ColorIntensity",
+              "valuePercentage": 0.05,
+              "color": "Blue"
+            },
+            {
+              "type": "ColorIntensity",
+              "valuePercentage": 0.3,
+              "color": "White"
+            },
+            {
+              "type": "Intensity",
+              "valuePercentage": 1.0
+            }
+          ],
+          "effectAmounts": [],
+          "uuid": "61f1bb3a-5d2a-5ad4-b10e-5e19ebefbf8a"
+        }
+      ],
+      "stepsLoop": false,
+      "stepsPhasingMode": "millis",
+      "stepsPhasingMillis": 0,
+      "stepsPhasingCycles": 1,
+      "stepsPhasingGroupSize": 1,
+      "stepsOrder": "forward",
+      "effects": [],
+      "mirrorPan": false,
+      "mirrorTilt": false,
+      "fadeInMillis": 0,
+      "fadeOutMillis": 0,
+      "fadeInCurve": "linear",
+      "fadeOutCurve": "linear",
+      "uuid": "82c2b05a-3d49-5936-b6f3-58132ca46384",
+      "name": "PARs warm"
+    },
+    {
+      "sortIndex": 2,
+      "colorAuto": true,
+      "fixtures": [
+        {
+          "fixtureUuid": "89a7230c-ad81-51c0-90c8-73a4fb813bc8"
+        },
+        {
+          "fixtureUuid": "05f61755-7329-5aa6-b1ed-0539b930fd8e"
+        },
+        {
+          "fixtureUuid": "1ed28631-5eee-52aa-83c7-39ba7b10df18"
+        },
+        {
+          "fixtureUuid": "7db70b26-330f-5f09-ac2f-69923d2ece0a"
+        }
+      ],
+      "fixtureFolders": [],
+      "useGlobalFixtureOrder": true,
+      "fixtureChannelValues": [],
+      "fixtureCapabilityValues": [
+        {
+          "type": "ColorIntensity",
+          "valuePercentage": 1,
+          "color": "Red"
+        },
+        {
+          "type": "ColorIntensity",
+          "valuePercentage": 0,
+          "color": "Green"
+        },
+        {
+          "type": "ColorIntensity",
+          "valuePercentage": 0,
+          "color": "Blue"
+        },
+        {
+          "type": "ColorIntensity",
+          "valuePercentage": 0,
+          "color": "White"
+        },
+        {
+          "type": "Intensity",
+          "valuePercentage": 1.0
+        }
+      ],
+      "steps": [
+        {
+          "startMillis": 0,
+          "transitionCurve": "linear",
+          "fixtureChannelValues": [],
+          "fixtureCapabilityValues": [
+            {
+              "type": "ColorIntensity",
+              "valuePercentage": 1,
+              "color": "Red"
+            },
+            {
+              "type": "ColorIntensity",
+              "valuePercentage": 0,
+              "color": "Green"
+            },
+            {
+              "type": "ColorIntensity",
+              "valuePercentage": 0,
+              "color": "Blue"
+            },
+            {
+              "type": "ColorIntensity",
+              "valuePercentage": 0,
+              "color": "White"
+            },
+            {
+              "type": "Intensity",
+              "valuePercentage": 1.0
+            }
+          ],
+          "effectAmounts": [],
+          "uuid": "030ee648-422a-521c-a5ac-766005db215f",
+          "transitionMillis": 0
+        },
+        {
+          "startMillis": 600.0,
+          "transitionCurve": "linear",
+          "fixtureChannelValues": [],
+          "fixtureCapabilityValues": [
+            {
+              "type": "ColorIntensity",
+              "valuePercentage": 1,
+              "color": "Red"
+            },
+            {
+              "type": "ColorIntensity",
+              "valuePercentage": 0,
+              "color": "Green"
+            },
+            {
+              "type": "ColorIntensity",
+              "valuePercentage": 0.8,
+              "color": "Blue"
+            },
+            {
+              "type": "ColorIntensity",
+              "valuePercentage": 0,
+              "color": "White"
+            },
+            {
+              "type": "Intensity",
+              "valuePercentage": 1.0
+            }
+          ],
+          "effectAmounts": [],
+          "uuid": "bef3502c-f803-5c00-9055-6dbaf0a6ebb8",
+          "transitionMillis": 0
+        },
+        {
+          "startMillis": 1200.0,
+          "transitionCurve": "linear",
+          "fixtureChannelValues": [],
+          "fixtureCapabilityValues": [
+            {
+              "type": "ColorIntensity",
+              "valuePercentage": 0,
+              "color": "Red"
+            },
+            {
+              "type": "ColorIntensity",
+              "valuePercentage": 0.2,
+              "color": "Green"
+            },
+            {
+              "type": "ColorIntensity",
+              "valuePercentage": 1,
+              "color": "Blue"
+            },
+            {
+              "type": "ColorIntensity",
+              "valuePercentage": 0,
+              "color": "White"
+            },
+            {
+              "type": "Intensity",
+              "valuePercentage": 1.0
+            }
+          ],
+          "effectAmounts": [],
+          "uuid": "2791dc16-f986-5116-b838-3608ef59aa34",
+          "transitionMillis": 0
+        },
+        {
+          "startMillis": 1800.0,
+          "transitionCurve": "linear",
+          "fixtureChannelValues": [],
+          "fixtureCapabilityValues": [
+            {
+              "type": "ColorIntensity",
+              "valuePercentage": 0,
+              "color": "Red"
+            },
+            {
+              "type": "ColorIntensity",
+              "valuePercentage": 1,
+              "color": "Green"
+            },
+            {
+              "type": "ColorIntensity",
+              "valuePercentage": 0.8,
+              "color": "Blue"
+            },
+            {
+              "type": "ColorIntensity",
+              "valuePercentage": 0,
+              "color": "White"
+            },
+            {
+              "type": "Intensity",
+              "valuePercentage": 1.0
+            }
+          ],
+          "effectAmounts": [],
+          "uuid": "9e7cb974-192c-513f-b99f-9c25a9688ecf",
+          "transitionMillis": 0
+        }
+      ],
+      "stepsLoop": true,
+      "stepsPhasingMode": "millis",
+      "stepsPhasingMillis": 150.0,
+      "stepsPhasingCycles": 1,
+      "stepsPhasingGroupSize": 1,
+      "stepsOrder": "forward",
+      "effects": [],
+      "mirrorPan": false,
+      "mirrorTilt": false,
+      "fadeInMillis": 0,
+      "fadeOutMillis": 0,
+      "fadeInCurve": "linear",
+      "fadeOutCurve": "linear",
+      "uuid": "2bb6dc9e-0b25-5f7e-8dee-35ef689d6fd5",
+      "name": "PARs color chase"
+    },
+    {
+      "sortIndex": 3,
+      "colorAuto": true,
+      "fixtures": [
+        {
+          "fixtureUuid": "89a7230c-ad81-51c0-90c8-73a4fb813bc8"
+        },
+        {
+          "fixtureUuid": "05f61755-7329-5aa6-b1ed-0539b930fd8e"
+        },
+        {
+          "fixtureUuid": "1ed28631-5eee-52aa-83c7-39ba7b10df18"
+        },
+        {
+          "fixtureUuid": "7db70b26-330f-5f09-ac2f-69923d2ece0a"
+        }
+      ],
+      "fixtureFolders": [],
+      "useGlobalFixtureOrder": true,
+      "fixtureChannelValues": [],
+      "fixtureCapabilityValues": [
+        {
+          "type": "ColorIntensity",
+          "valuePercentage": 1,
+          "color": "Red"
+        },
+        {
+          "type": "ColorIntensity",
+          "valuePercentage": 1,
+          "color": "Green"
+        },
+        {
+          "type": "ColorIntensity",
+          "valuePercentage": 1,
+          "color": "Blue"
+        },
+        {
+          "type": "ColorIntensity",
+          "valuePercentage": 1,
+          "color": "White"
+        },
+        {
+          "type": "Intensity",
+          "valuePercentage": 1.0
+        }
+      ],
+      "steps": [
+        {
+          "startMillis": 0,
+          "transitionCurve": "linear",
+          "fixtureChannelValues": [],
+          "fixtureCapabilityValues": [
+            {
+              "type": "ColorIntensity",
+              "valuePercentage": 1,
+              "color": "Red"
+            },
+            {
+              "type": "ColorIntensity",
+              "valuePercentage": 1,
+              "color": "Green"
+            },
+            {
+              "type": "ColorIntensity",
+              "valuePercentage": 1,
+              "color": "Blue"
+            },
+            {
+              "type": "ColorIntensity",
+              "valuePercentage": 1,
+              "color": "White"
+            },
+            {
+              "type": "Intensity",
+              "valuePercentage": 1.0
+            }
+          ],
+          "effectAmounts": [],
+          "uuid": "7151ae01-ecab-54cd-ab6c-c8ebbcb66b02"
+        }
+      ],
+      "stepsLoop": false,
+      "stepsPhasingMode": "millis",
+      "stepsPhasingMillis": 0,
+      "stepsPhasingCycles": 1,
+      "stepsPhasingGroupSize": 1,
+      "stepsOrder": "forward",
+      "effects": [],
+      "mirrorPan": false,
+      "mirrorTilt": false,
+      "fadeInMillis": 0,
+      "fadeOutMillis": 0,
+      "fadeInCurve": "linear",
+      "fadeOutCurve": "linear",
+      "uuid": "d6bc4e6e-e0df-5ee6-9120-53182e3f6b23",
+      "name": "PARs white"
+    },
+    {
+      "sortIndex": 4,
+      "colorAuto": true,
+      "fixtures": [
+        {
+          "fixtureUuid": "f213a533-1e72-576f-8457-df324f710a18"
+        },
+        {
+          "fixtureUuid": "88eabea0-e778-5243-b1ac-ad92ca722f57"
+        },
+        {
+          "fixtureUuid": "64310a9c-5d63-5fc2-8a0d-f981d92fd2e8"
+        },
+        {
+          "fixtureUuid": "611e6902-f26c-50d5-9535-4d42628187ef"
+        }
+      ],
+      "fixtureFolders": [],
+      "useGlobalFixtureOrder": true,
+      "fixtureChannelValues": [],
+      "fixtureCapabilityValues": [
+        {
+          "type": "ColorIntensity",
+          "valuePercentage": 1,
+          "color": "Red"
+        },
+        {
+          "type": "ColorIntensity",
+          "valuePercentage": 0.5,
+          "color": "Green"
+        },
+        {
+          "type": "ColorIntensity",
+          "valuePercentage": 0,
+          "color": "Blue"
+        },
+        {
+          "type": "ColorIntensity",
+          "valuePercentage": 0.2,
+          "color": "White"
+        },
+        {
+          "type": "Intensity",
+          "valuePercentage": 1.0
+        },
+        {
+          "type": "Pan",
+          "valueDegrees": 0,
+          "spreadDegrees": 60
+        },
+        {
+          "type": "Tilt",
+          "valueDegrees": -40,
+          "spreadDegrees": 0
+        }
+      ],
+      "steps": [
+        {
+          "startMillis": 0,
+          "transitionCurve": "linear",
+          "fixtureChannelValues": [],
+          "fixtureCapabilityValues": [
+            {
+              "type": "ColorIntensity",
+              "valuePercentage": 1,
+              "color": "Red"
+            },
+            {
+              "type": "ColorIntensity",
+              "valuePercentage": 0.5,
+              "color": "Green"
+            },
+            {
+              "type": "ColorIntensity",
+              "valuePercentage": 0,
+              "color": "Blue"
+            },
+            {
+              "type": "ColorIntensity",
+              "valuePercentage": 0.2,
+              "color": "White"
+            },
+            {
+              "type": "Intensity",
+              "valuePercentage": 1.0
+            },
+            {
+              "type": "Pan",
+              "valueDegrees": 0,
+              "spreadDegrees": 60
+            },
+            {
+              "type": "Tilt",
+              "valueDegrees": -40,
+              "spreadDegrees": 0
+            }
+          ],
+          "effectAmounts": [],
+          "uuid": "af8eba62-75a1-5f9c-822f-c4c7cfb98a04"
+        }
+      ],
+      "stepsLoop": false,
+      "stepsPhasingMode": "millis",
+      "stepsPhasingMillis": 0,
+      "stepsPhasingCycles": 1,
+      "stepsPhasingGroupSize": 1,
+      "stepsOrder": "forward",
+      "effects": [],
+      "mirrorPan": false,
+      "mirrorTilt": false,
+      "fadeInMillis": 0,
+      "fadeOutMillis": 0,
+      "fadeInCurve": "linear",
+      "fadeOutCurve": "linear",
+      "uuid": "5d382883-85ae-5fbb-8e8c-372f9d2163e0",
+      "name": "Heads amber fan"
+    },
+    {
+      "sortIndex": 5,
+      "colorAuto": true,
+      "fixtures": [
+        {
+          "fixtureUuid": "f213a533-1e72-576f-8457-df324f710a18"
+        },
+        {
+          "fixtureUuid": "88eabea0-e778-5243-b1ac-ad92ca722f57"
+        },
+        {
+          "fixtureUuid": "64310a9c-5d63-5fc2-8a0d-f981d92fd2e8"
+        },
+        {
+          "fixtureUuid": "611e6902-f26c-50d5-9535-4d42628187ef"
+        }
+      ],
+      "fixtureFolders": [],
+      "useGlobalFixtureOrder": true,
+      "fixtureChannelValues": [],
+      "fixtureCapabilityValues": [
+        {
+          "type": "ColorIntensity",
+          "valuePercentage": 0.6,
+          "color": "Red"
+        },
+        {
+          "type": "ColorIntensity",
+          "valuePercentage": 0,
+          "color": "Green"
+        },
+        {
+          "type": "ColorIntensity",
+          "valuePercentage": 1,
+          "color": "Blue"
+        },
+        {
+          "type": "ColorIntensity",
+          "valuePercentage": 0,
+          "color": "White"
+        },
+        {
+          "type": "Intensity",
+          "valuePercentage": 1.0
+        },
+        {
+          "type": "Pan",
+          "valueDegrees": 0,
+          "spreadDegrees": 40
+        },
+        {
+          "type": "Tilt",
+          "valueDegrees": -35,
+          "spreadDegrees": 0
+        }
+      ],
+      "steps": [
+        {
+          "startMillis": 0,
+          "transitionCurve": "linear",
+          "fixtureChannelValues": [],
+          "fixtureCapabilityValues": [
+            {
+              "type": "ColorIntensity",
+              "valuePercentage": 0.6,
+              "color": "Red"
+            },
+            {
+              "type": "ColorIntensity",
+              "valuePercentage": 0,
+              "color": "Green"
+            },
+            {
+              "type": "ColorIntensity",
+              "valuePercentage": 1,
+              "color": "Blue"
+            },
+            {
+              "type": "ColorIntensity",
+              "valuePercentage": 0,
+              "color": "White"
+            },
+            {
+              "type": "Intensity",
+              "valuePercentage": 1.0
+            },
+            {
+              "type": "Pan",
+              "valueDegrees": 0,
+              "spreadDegrees": 40
+            },
+            {
+              "type": "Tilt",
+              "valueDegrees": -35,
+              "spreadDegrees": 0
+            }
+          ],
+          "effectAmounts": [],
+          "uuid": "c2302c80-9a9b-5c18-806c-f8b2a1a59386"
+        }
+      ],
+      "stepsLoop": false,
+      "stepsPhasingMode": "millis",
+      "stepsPhasingMillis": 0,
+      "stepsPhasingCycles": 1,
+      "stepsPhasingGroupSize": 1,
+      "stepsOrder": "forward",
+      "effects": [
+        {
+          "visible": true,
+          "type": "pan-tilt",
+          "curveType": "sine",
+          "capabilities": [],
+          "channels": [],
+          "lengthMode": "beats",
+          "lengthMillis": 2500,
+          "lengthBeats": 4,
+          "phaseMillis": 0,
+          "phaseBeats": 0,
+          "amplitude": 1.0,
+          "position": 0.5,
+          "dutyCycle": 0.5,
+          "runMode": "infinite",
+          "runCycles": 1,
+          "runDurationMillis": 5000,
+          "endMode": "hold",
+          "phasingMode": "beats",
+          "phasingMillis": 0,
+          "phasingBeats": 1,
+          "phasingCycles": 1,
+          "phasingGroupSize": 1,
+          "shape": "circle",
+          "sizePanDegrees": 50,
+          "sizeTiltDegrees": 25,
+          "uuid": "74ff2fc0-4318-531f-ba18-a9631e9af9d1"
+        }
+      ],
+      "mirrorPan": false,
+      "mirrorTilt": false,
+      "fadeInMillis": 0,
+      "fadeOutMillis": 0,
+      "fadeInCurve": "linear",
+      "fadeOutCurve": "linear",
+      "uuid": "799dfba5-4447-5206-a9f8-2128c5be618a",
+      "name": "Heads circling"
+    },
+    {
+      "sortIndex": 6,
+      "colorAuto": true,
+      "fixtures": [
+        {
+          "fixtureUuid": "f213a533-1e72-576f-8457-df324f710a18"
+        },
+        {
+          "fixtureUuid": "88eabea0-e778-5243-b1ac-ad92ca722f57"
+        },
+        {
+          "fixtureUuid": "64310a9c-5d63-5fc2-8a0d-f981d92fd2e8"
+        },
+        {
+          "fixtureUuid": "611e6902-f26c-50d5-9535-4d42628187ef"
+        }
+      ],
+      "fixtureFolders": [],
+      "useGlobalFixtureOrder": true,
+      "fixtureChannelValues": [],
+      "fixtureCapabilityValues": [
+        {
+          "type": "ColorIntensity",
+          "valuePercentage": 0,
+          "color": "Red"
+        },
+        {
+          "type": "ColorIntensity",
+          "valuePercentage": 0,
+          "color": "Green"
+        },
+        {
+          "type": "ColorIntensity",
+          "valuePercentage": 0,
+          "color": "Blue"
+        },
+        {
+          "type": "ColorIntensity",
+          "valuePercentage": 1,
+          "color": "White"
+        },
+        {
+          "type": "Intensity",
+          "valuePercentage": 1.0
+        },
+        {
+          "type": "Pan",
+          "valueDegrees": 0,
+          "spreadDegrees": 80
+        },
+        {
+          "type": "Tilt",
+          "valueDegrees": -70,
+          "spreadDegrees": 0
+        }
+      ],
+      "steps": [
+        {
+          "startMillis": 0,
+          "transitionCurve": "linear",
+          "fixtureChannelValues": [],
+          "fixtureCapabilityValues": [
+            {
+              "type": "ColorIntensity",
+              "valuePercentage": 0,
+              "color": "Red"
+            },
+            {
+              "type": "ColorIntensity",
+              "valuePercentage": 0,
+              "color": "Green"
+            },
+            {
+              "type": "ColorIntensity",
+              "valuePercentage": 0,
+              "color": "Blue"
+            },
+            {
+              "type": "ColorIntensity",
+              "valuePercentage": 1,
+              "color": "White"
+            },
+            {
+              "type": "Intensity",
+              "valuePercentage": 1.0
+            },
+            {
+              "type": "Pan",
+              "valueDegrees": 0,
+              "spreadDegrees": 80
+            },
+            {
+              "type": "Tilt",
+              "valueDegrees": -70,
+              "spreadDegrees": 0
+            }
+          ],
+          "effectAmounts": [],
+          "uuid": "f5934a3c-42a3-58c7-9f46-e3fb9de3ca4c"
+        }
+      ],
+      "stepsLoop": false,
+      "stepsPhasingMode": "millis",
+      "stepsPhasingMillis": 0,
+      "stepsPhasingCycles": 1,
+      "stepsPhasingGroupSize": 1,
+      "stepsOrder": "forward",
+      "effects": [],
+      "mirrorPan": false,
+      "mirrorTilt": false,
+      "fadeInMillis": 0,
+      "fadeOutMillis": 0,
+      "fadeInCurve": "linear",
+      "fadeOutCurve": "linear",
+      "uuid": "5335a46b-1cec-5c89-a8f0-831da943f5f2",
+      "name": "Heads white into the audience"
+    },
+    {
+      "sortIndex": 7,
+      "colorAuto": true,
+      "fixtures": [
+        {
+          "fixtureUuid": "64bd3493-774a-5c8e-aa1c-ece8ad1f9dcb"
+        },
+        {
+          "fixtureUuid": "3a07c538-731f-5796-9846-244f127c3813"
+        },
+        {
+          "fixtureUuid": "b05ed023-d4c2-5e03-9fcd-6974bde855a5"
+        },
+        {
+          "fixtureUuid": "c2595a38-a963-5f54-8d54-afca5bcbf095"
+        }
+      ],
+      "fixtureFolders": [],
+      "useGlobalFixtureOrder": true,
+      "fixtureChannelValues": [],
+      "fixtureCapabilityValues": [
+        {
+          "type": "Intensity",
+          "valuePercentage": 1.0
+        }
+      ],
+      "steps": [
+        {
+          "startMillis": 0,
+          "transitionCurve": "linear",
+          "fixtureChannelValues": [],
+          "fixtureCapabilityValues": [
+            {
+              "type": "Intensity",
+              "valuePercentage": 1.0
+            }
+          ],
+          "effectAmounts": [],
+          "uuid": "b8b67564-6470-53ed-bde3-5165ee3798b3"
+        }
+      ],
+      "stepsLoop": false,
+      "stepsPhasingMode": "millis",
+      "stepsPhasingMillis": 0,
+      "stepsPhasingCycles": 1,
+      "stepsPhasingGroupSize": 1,
+      "stepsOrder": "forward",
+      "effects": [],
+      "mirrorPan": false,
+      "mirrorTilt": false,
+      "fadeInMillis": 0,
+      "fadeOutMillis": 0,
+      "fadeInCurve": "linear",
+      "fadeOutCurve": "linear",
+      "uuid": "67d37a85-e00c-560f-a3a6-f35e61bafa63",
+      "name": "Blinders full"
+    },
+    {
+      "sortIndex": 8,
+      "colorAuto": true,
+      "fixtures": [
+        {
+          "fixtureUuid": "64bd3493-774a-5c8e-aa1c-ece8ad1f9dcb"
+        },
+        {
+          "fixtureUuid": "3a07c538-731f-5796-9846-244f127c3813"
+        },
+        {
+          "fixtureUuid": "b05ed023-d4c2-5e03-9fcd-6974bde855a5"
+        },
+        {
+          "fixtureUuid": "c2595a38-a963-5f54-8d54-afca5bcbf095"
+        }
+      ],
+      "fixtureFolders": [],
+      "useGlobalFixtureOrder": true,
+      "fixtureChannelValues": [],
+      "fixtureCapabilityValues": [
+        {
+          "type": "Intensity",
+          "valuePercentage": 1.0
+        },
+        {
+          "type": "ShutterStrobe",
+          "valuePercentage": 0.8,
+          "shutterEffect": "Strobe"
+        }
+      ],
+      "steps": [
+        {
+          "startMillis": 0,
+          "transitionCurve": "linear",
+          "fixtureChannelValues": [],
+          "fixtureCapabilityValues": [
+            {
+              "type": "Intensity",
+              "valuePercentage": 1.0
+            },
+            {
+              "type": "ShutterStrobe",
+              "valuePercentage": 0.8,
+              "shutterEffect": "Strobe"
+            }
+          ],
+          "effectAmounts": [],
+          "uuid": "ad5465e2-a3ed-5128-ac0c-23cec50acb5a"
+        }
+      ],
+      "stepsLoop": false,
+      "stepsPhasingMode": "millis",
+      "stepsPhasingMillis": 0,
+      "stepsPhasingCycles": 1,
+      "stepsPhasingGroupSize": 1,
+      "stepsOrder": "forward",
+      "effects": [],
+      "mirrorPan": false,
+      "mirrorTilt": false,
+      "fadeInMillis": 0,
+      "fadeOutMillis": 0,
+      "fadeInCurve": "linear",
+      "fadeOutCurve": "linear",
+      "uuid": "afe374e8-51eb-51c9-83cb-697ed7db0df7",
+      "name": "Blinders strobe"
+    }
+  ],
+  "sceneFolders": [],
+  "presetFolders": [],
+  "fixtureFolders": [],
+  "version": 11,
+  "name": "Twelve Lights",
+  "shareToken": "ee25befe-3718-5e15-b605-a28c3b0b770c",
+  "selectedPresetUuid": "935ffc21-7e20-536d-bb21-a28f0a62b178",
+  "selectedStepUuid": "7fba6342-1f0d-5a0f-9f17-8c22255ef5f3",
+  "selectedCompositionUuid": "9c681f3d-a037-56d3-86be-6927c97c36a8"
+}

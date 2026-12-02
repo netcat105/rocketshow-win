@@ -47,11 +47,8 @@ export class Settings {
   deviceName: string;
   audioOutput: string;
   audioRate: number;
-  alsaBufferSize: number;
-  alsaPeriodSize: number;
-  alsaPeriodTime: number;
   audioBusList: AudioBus[];
-  videoForceModesetting: boolean;
+  videoDisplay: string = "";
   instrumentList: Instrument[] = [];
   enableMonitor: boolean;
   designerFrequencyHertz: number;
@@ -155,9 +152,6 @@ export class Settings {
     this.deviceName = data.deviceName;
     this.audioOutput = data.audioOutput;
     this.audioRate = data.audioRate;
-    this.alsaPeriodSize = data.alsaPeriodSize;
-    this.alsaBufferSize = data.alsaBufferSize;
-    this.alsaPeriodTime = data.alsaPeriodTime;
 
     if (data.audioBusList) {
       this.audioBusList = [];
@@ -167,7 +161,7 @@ export class Settings {
       }
     }
 
-    this.videoForceModesetting = data.videoForceModesetting;
+    this.videoDisplay = data.videoDisplay || "";
 
     if (data.instrumentList) {
       this.instrumentList = [];

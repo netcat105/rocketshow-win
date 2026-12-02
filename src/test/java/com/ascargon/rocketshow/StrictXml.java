@@ -25,10 +25,14 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
  */
 public class StrictXml {
 
-    // The parts of the Raspberry Pi and of OLA, which the Windows version doesn't have: their settings and actions are
+    // The parts of the Raspberry Pi, of ALSA and of OLA, which the Windows version doesn't have: their settings and actions are
     // dropped (the OLA universe is taken over, see LightingUniverseTest)
     public final static Set<String> NOT_ON_WINDOWS = Set.of(
             "lightingOlaPluginList",
+            "alsaPeriodSize",
+            "alsaBufferSize",
+            "alsaPeriodTime",
+            "videoForceModesetting",
             "olaOutputPortId",
             "olaOutputPortDevice",
             "olaUniverseId",

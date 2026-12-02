@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<composition>
+    <durationMillis>79830</durationMillis>
+    <fileList>
+        <audioFile>
+            <active>true</active>
+            <durationMillis>79830</durationMillis>
+            <loop>false</loop>
+            <name>twelve_lights.mp3</name>
+            <offsetMillis>0</offsetMillis>
+            <type>AUDIO</type>
+        </audioFile>
+    </fileList>
+    <name>Twelve Lights</name>
+</composition>

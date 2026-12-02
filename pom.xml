@@ -56,6 +56,9 @@
                 <configuration>
                     <systemPropertyVariables>
                         <user.home>${project.build.directory}/test-home</user.home>
+                        <!-- A new unit of the tests starts empty, ExampleContentTest and DefaultSettingsServiceTest
+                             test the examples -->
+                        <rocketshow.examples>false</rocketshow.examples>
                     </systemPropertyVariables>
                 </configuration>
             </plugin>
@@ -203,6 +206,13 @@
             <groupId>org.apache.commons</groupId>
             <artifactId>commons-compress</artifactId>
             <version>1.27.1</version>
+        </dependency>
+
+        <!-- The video window on the chosen monitor of Windows (the same version as JNA of gst1-java-core) -->
+        <dependency>
+            <groupId>net.java.dev.jna</groupId>
+            <artifactId>jna-platform</artifactId>
+            <version>5.19.1</version>
         </dependency>
 
         <!-- For Gstreamer -->
