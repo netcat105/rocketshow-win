@@ -89,7 +89,7 @@ seeking once it grows past the threshold.
   first cue, or start it from a point where a small correction is not noticeable.
 - **Video is frame-accurate at best.** It cannot be rendered at an arbitrary rate, so it follows the
   timecode to within a frame, not to the millisecond.
-- **Hardware H.265 video cannot be corrected.** The hardware decoder on the Raspberry Pi can neither
+- **Hardware H.265 video cannot be corrected** (Pi only; on Windows video is decoded by Direct3D 11). The hardware decoder on the Raspberry Pi can neither
   seek nor pause, so such a composition can only be started in sync and never pulled back afterwards
   (and it keeps playing to its end when the timecode stops). Use H.264 for timecode-driven video.
 - **Large corrections are audible.** A resync seek is a jump in the audio and video, not a

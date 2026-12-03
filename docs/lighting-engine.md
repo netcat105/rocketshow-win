@@ -205,7 +205,7 @@ maintenance, the transition curves, the cached fixtures, the resolution of pixel
 conformance run (`DesignerConformanceTest`) and the conformance cases only it played (15 of 32 files); the weekly
 mutation tests, which targeted the Java engine.
 
-**What stays Java:** `DefaultLightingService` with OLA, the scene and composition players, the MIDI mapping,
+**What stays Java:** `DefaultLightingService` (on Windows sending Art-Net or sACN through `DmxOutputService`, no OLA), the scene and composition players, the MIDI mapping,
 `TempoService` and `BeatClock`, the measuring of audio with GStreamer (`AudioAnalysisService`), the REST API, the
 project files with their model (every field the designer writes, which is what the engine is handed) and their
 migrations, the end of a composition, the fixture library.

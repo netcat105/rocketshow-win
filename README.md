@@ -5,6 +5,9 @@ MIDI. This fork runs natively on Windows 11 (x64) instead of a Raspberry Pi.
 
 Check the website of the original project: https://rocketshow.net
 
+> Full Windows guide: [docs/windows.md](docs/windows.md). iOS app: add the PC manually; Safari works on port 8080,
+> the app does not connect yet.
+
 ## Usage
 
 ### Install

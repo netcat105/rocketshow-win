@@ -1,3 +1,6 @@
+> **Windows fork:** this guide is for the original Raspberry Pi version. On Windows see
+> [Rocket Show on Windows](../windows.md).
+
 # Rocket Show Startup Guide by DavidOpgh
 Version 2.3.20240910
 

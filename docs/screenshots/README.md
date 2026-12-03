@@ -51,7 +51,7 @@ retake the shots:
 | File                                    | What the device returns                                  |
 |-----------------------------------------|----------------------------------------------------------|
 | `settings.json`                         | `GET /api/system/settings`: audio buses, MIDI, lighting universes, triggers, scheduler, network, instruments, API keys |
-| `system.json`                           | Everything else the app asks the device: login state, device information (SPARK and community edition), versions, play state, audio/MIDI devices, OLA plugins and ports, disk space |
+| `system.json`                           | Everything else the app asks the device: login state, device information (SPARK and community edition), versions, play state, audio/MIDI devices, OLA plugins and ports (Pi version), disk space |
 | `compositions.json`                     | `GET /api/composition/list` and `GET /api/composition?name=` |
 | `sets.json`                             | `GET /api/set/list`, `GET /api/set/details` and the loaded set |
 | `media-files.json`                      | `GET /api/file/list`, the media library                  |

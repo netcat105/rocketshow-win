@@ -1,5 +1,9 @@
 # Testing Rocket Show
 
+> **Windows fork:** the device self-test (section 2), the hardware rig (sections 3–5) and the Pi parts below
+> (OLA, ALSA, `kmssink`, hostapd, GPIO, RAUC) belong to the original Raspberry Pi version and were removed here. See
+> [Windows](#windows) for what this fork tests.
+
 Stability is the most important property of Rocket Show: a device that stops in the middle of a show is worse than a
 missing feature. Most of what can go wrong involves real hardware (audio, video, MIDI, DMX, GPIO, updates), so unit
 tests alone are not enough.
@@ -174,6 +178,18 @@ The tests play the GStreamer pipelines with capture sinks instead of the devices
 channels like ALSA (front and rear for four channels). The devices themselves belong to the hardware rig
 ([section 3](#3-hardware-in-the-loop-rig)): the ALSA sinks of real sound cards, the screen (`kmssink`), hardware
 decoders (H.265) and the video pipeline of the Raspberry Pi 3.
+
+### Windows
+
+Tests: `./mvnw -q -B test -Dskip.npm` (765, 6 skipped without GStreamer), web app specs
+(`CHROME_BIN=... npx ng test --watch=false --browsers=ChromeHeadlessCI`), smoke test (`testing/smoke/smoke.mjs`,
+without the self-test step). New in the fork: `ExampleContentTest` and `DefaultSettingsServiceTest` (examples on the
+first start, `-Drocketshow.examples=false` in surefire), the examples in `DesignerProjectCompatibilityTest` and
+`SeedFilesTest`, `DefaultDisplayServiceTest`, `MidiDeviceListTest`, the Art-Net and sACN packet tests,
+`DefaultDmxOutputServiceTest`, `settings-lighting.component.spec.ts`. Removed with the Pi features:
+`SystemConfigFilesTest`, `AlsaConfigurationTest`, `OlaSetupTest`, `DefaultHdmiServiceTest`,
+`DefaultSelfTestServiceTest` and the other self-test tests. CI packages `rocketshow-windows` and the job "Start on
+Windows" installs GStreamer, starts the jar and checks the data in `Documents\RocketShow`.
 
 ### Web app smoke test
 
