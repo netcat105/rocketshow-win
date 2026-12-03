@@ -1,5 +1,6 @@
 server:
-  address: 127.0.0.1
+  # The whole network: tablets, phones and other units control Rocket Show. -Dserver.address=127.0.0.1 keeps it to this PC.
+  address: 0.0.0.0
   port: 8080
   forward-headers-strategy: framework
   servlet:

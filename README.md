@@ -18,8 +18,25 @@ Check the website of the original project: https://rocketshow.net
    stops Rocket Show.
 
 Rocket Show keeps its data (settings, compositions, sets, media, designer projects, logs) in `Documents\RocketShow`.
-Start it with `start.bat -Drocketshow.directory=D:\Show` to use another folder. Other devices on the network reach it
-on `http://<name of the PC>:8080` (allow Java in the Windows firewall when asked).
+Start it with `start.bat -Drocketshow.directory=D:\Show` to use another folder.
+
+### Control from the network
+
+Rocket Show listens on the whole network: tablets, phones and other Rocket Show units reach it on
+`http://<IP address of the PC>:8080` (`ipconfig` shows the address, e.g. `192.168.1.20`). Give the PC a fixed address
+(or a reservation in the router), so it stays the same.
+
+1. On the first start, Windows asks whether Java may communicate on the network: allow it for **private** networks.
+2. Set the network of the PC to *Private* (Settings → Network & internet → the connection → *Private network*). On a
+   *Public* network Windows blocks the other devices.
+3. If the question didn't come or was denied, allow the port in a PowerShell started as administrator:
+
+   ```powershell
+   New-NetFirewallRule -DisplayName "Rocket Show" -Direction Inbound -Protocol TCP -LocalPort 8080 -Action Allow -Profile Private
+   ```
+
+To keep Rocket Show to this PC only, start it with `start.bat -Dserver.address=127.0.0.1`. Another port:
+`start.bat -Dserver.port=80`.
 
 ### What a new installation starts with
 
