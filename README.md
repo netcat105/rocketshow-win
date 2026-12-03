@@ -27,7 +27,11 @@ on `http://<name of the PC>:8080` (allow Java in the Windows firewall when asked
   4 RGBW PARs, 4 blinders): washes, a color chase, circling heads, blinder hits and a strobe.
 - **Neon Drive**: a composition with 18 fixtures on 4 tracks of the designer, with markers for its parts, chases over
   the fixtures, fans of colors, a floor flashing on the kick, sweeps and circles of the heads, risers and strobes.
-- The set **Examples** with both of them.
+- **Grand Finale**: a concert of 50 fixtures of 8 kinds on 8 tracks: 8 spot and 8 wash moving heads, 12 PARs (front and
+  floor), 10 LED bars, 6 blinders, 2 strobes, 2 lasers and 2 fog machines. Haze in the intro, an amber verse, a chorus
+  with lasers and a burst of fog, a purple breakdown, a build with a rising blinder and strobes, a drop with everything
+  and a warm outro.
+- The set **Examples** with all three.
 - The lighting universe **Stage**: Art-Net universe 0, sent to the broadcast address of the network.
 
 The examples are installed on the first start only: what you delete stays deleted. The music of the examples is

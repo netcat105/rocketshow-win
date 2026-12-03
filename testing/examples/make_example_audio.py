@@ -5,7 +5,8 @@ anybody else's music. Needs numpy and ffmpeg (MP3 with libmp3lame):
 
     python3 testing/examples/make_example_audio.py src/main/resources/examples/media/audio
 
-"Twelve Lights" (100 BPM, 32 bars) and "Neon Drive" (128 BPM, 48 bars plus the end). The designer projects of the
+"Twelve Lights" (100 BPM, 32 bars), "Neon Drive" (128 BPM, 48 bars plus the end) and "Grand Finale" (124 BPM, 72 bars
+plus the end). The designer projects of the
 examples put their scenes on the bars of these songs (see testing/examples/make_example_projects.py).
 """
 import os
@@ -258,6 +259,96 @@ def neon_drive(path):
     return end + 4
 
 
+def grand_finale(path):
+    """A concert closer at 124 BPM: intro (8 bars), verse (16), chorus (8), breakdown (8), build (8), drop (16),
+    outro (8), the last hit."""
+    song = Song(124, 150)
+    chords = [['E3', 'G3', 'B3'], ['C3', 'E3', 'G3'], ['G3', 'B3', 'D4'], ['D3', 'F#3', 'A3']]
+    bass = ['E1', 'C2', 'G1', 'D2']
+    melody = ['B4', 'G4', 'E4', 'G4', 'A4', 'G4', 'D4', 'F#4']
+    beat = song.beat
+
+    for bar in range(72):
+        start = song.bar(bar)
+        chord = chords[bar % 4]
+        if bar < 8:
+            part = 'intro'
+        elif bar < 24:
+            part = 'verse'
+        elif bar < 32:
+            part = 'chorus'
+        elif bar < 40:
+            part = 'breakdown'
+        elif bar < 48:
+            part = 'build'
+        elif bar < 64:
+            part = 'drop'
+        else:
+            part = 'outro'
+        loud = part in ('chorus', 'drop')
+
+        # Pads, wide
+        for note in chord:
+            song.add(start, additive(freq(note), 4 * beat, 7, attack=0.8 if part in ('intro', 'breakdown', 'outro') else 0.05,
+                                     release=0.4, detune=0.006), 0.07 if part in ('intro', 'breakdown', 'outro') else 0.05,
+                     pan=0.6 if note == chord[0] else -0.6 if note == chord[2] else 0)
+
+        if part in ('intro', 'breakdown', 'outro'):
+            # A slow melody on top
+            for half in range(2):
+                note = melody[(bar * 2 + half) % 8]
+                song.add(start + half * 2 * beat, additive(freq(note), 2 * beat, 5, attack=0.1, release=0.5, decay=0.6), 0.1, pan=-0.2)
+            if part == 'intro' and bar >= 4:
+                for b in range(4):
+                    song.add(start + b * beat, kick(), 0.5)
+            if bar == 32:
+                song.add(start, crash(4), 1.3)
+            continue
+
+        # Drums
+        for b in range(4):
+            song.add(start + b * beat, kick(), 1)
+            if b in (1, 3):
+                song.add(start + b * beat, snare() if part == 'verse' else clap(), 0.9 if loud else 0.7)
+            for half in (0, 0.5):
+                song.add(start + (b + half) * beat, hat(open_hat=(loud and half == 0.5)), 0.9, pan=0.4)
+
+        # Bass: eighths in the verse, sixteenths when loud
+        steps = 16 if loud or part == 'build' else 8
+        for step in range(steps):
+            if loud and step % 4 == 0:
+                continue
+            song.add(start + step * 4 * beat / steps, additive(freq(bass[bar % 4]) * (2 if step % 2 and not loud else 1), 4 * beat / steps * 0.85, 9, decay=6), 0.32)
+
+        if loud:
+            # The hook: the melody doubled an octave up, with an arpeggio under it
+            for half in range(2):
+                note = melody[(bar * 2 + half) % 8]
+                song.add(start + half * 2 * beat, additive(freq(note) * 2, 2 * beat * 0.95, 6, decay=1.2, square=True), 0.08)
+            for sixteenth in range(16):
+                note = chord[[0, 1, 2, 1][sixteenth % 4]]
+                song.add(start + sixteenth * beat / 4, additive(freq(note) * 2, beat / 4 * 0.9, 6, decay=10, square=True), 0.06, pan=0.6 * np.sin(sixteenth))
+
+        if bar in (24, 48, 56):
+            song.add(start, crash(), 1.3)
+
+        if part == 'build':
+            # Snare roll getting denser, a riser over the last 4 bars
+            per_bar = 4 if bar < 44 else 8 if bar < 46 else 16
+            for hit in range(per_bar):
+                song.add(start + hit * 4 * beat / per_bar, snare(0.12), 0.2 + 0.4 * (bar - 40) / 8)
+            if bar == 44:
+                song.add(start, riser(song.bar(4)), 1.3)
+
+    end = song.bar(72)
+    song.add(end, kick(), 1.2)
+    song.add(end, crash(5), 1.6)
+    for note in chords[0] + ['E2']:
+        song.add(end, additive(freq(note), 5, 8, decay=0.8, detune=0.006), 0.09)
+    song.write(path, end + 5)
+    return end + 5
+
+
 def to_mp3(wav, mp3):
     subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', wav, '-codec:a', 'libmp3lame', '-b:a', '160k', '-map_metadata', '-1', mp3], check=True)
     os.remove(wav)
@@ -266,7 +357,7 @@ def to_mp3(wav, mp3):
 if __name__ == '__main__':
     target = sys.argv[1] if len(sys.argv) > 1 else '.'
     os.makedirs(target, exist_ok=True)
-    for name, make in (('twelve_lights', twelve_lights), ('neon_drive', neon_drive)):
+    for name, make in (('twelve_lights', twelve_lights), ('neon_drive', neon_drive), ('grand_finale', grand_finale)):
         wav = os.path.join(target, name + '.wav')
         seconds = make(wav)
         to_mp3(wav, os.path.join(target, name + '.mp3'))

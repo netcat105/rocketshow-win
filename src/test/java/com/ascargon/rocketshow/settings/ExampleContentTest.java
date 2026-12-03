@@ -33,10 +33,13 @@ class ExampleContentTest {
 
     @Test
     void installsTheExamplesIntoTheFoldersOfTheSettings() throws Exception {
-        assertEquals(7, ExampleContent.install(getSettings()));
+        assertEquals(10, ExampleContent.install(getSettings()));
 
         assertTrue(Files.isRegularFile(basePath.resolve("compositions").resolve("Twelve Lights.xml")));
         assertTrue(Files.isRegularFile(basePath.resolve("compositions").resolve("Neon Drive.xml")));
+        assertTrue(Files.isRegularFile(basePath.resolve("compositions").resolve("Grand Finale.xml")));
+        assertTrue(Files.isRegularFile(basePath.resolve("designer").resolve("Grand Finale.json")));
+        assertTrue(Files.size(basePath.resolve("media").resolve("audio").resolve("grand_finale.mp3")) > 100_000);
         assertTrue(Files.isRegularFile(basePath.resolve("sets").resolve("Examples.xml")));
         assertTrue(Files.isRegularFile(basePath.resolve("designer").resolve("Twelve Lights.json")));
         assertTrue(Files.isRegularFile(basePath.resolve("designer").resolve("Neon Drive.json")));
@@ -50,7 +53,7 @@ class ExampleContentTest {
         Files.createDirectories(composition.getParent());
         Files.writeString(composition, "mine");
 
-        assertEquals(6, ExampleContent.install(getSettings()));
+        assertEquals(9, ExampleContent.install(getSettings()));
         assertEquals("mine", Files.readString(composition));
 
         assertEquals(0, ExampleContent.install(getSettings()));

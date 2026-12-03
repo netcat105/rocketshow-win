@@ -304,7 +304,7 @@ class DesignerProjectCompatibilityTest {
             projectFiles = paths.filter(path -> path.toString().endsWith(".json")).sorted().toList();
         }
 
-        assertEquals(2, projectFiles.size());
+        assertEquals(3, projectFiles.size());
 
         return projectFiles.stream().map(projectFile -> DynamicTest.dynamicTest(projectFile.getFileName().toString(), () -> {
             Project project = readProject(projectFile);
@@ -400,6 +400,42 @@ class DesignerProjectCompatibilityTest {
         Map<String, Integer> breakdown = universes.get(4);
         assertTrue(dmx(breakdown, 80) > dmx(breakdown, 98) && dmx(breakdown, 82) < dmx(breakdown, 100), "The floor is a sunset from red to blue");
         assertEquals(0, dmx(breakdown, 56), "The front is dark");
+    }
+
+    @Test
+    void playsTheLightsOfTheGrandFinaleExample() throws Exception {
+        // 50 fixtures: 8 spots (9 channels from 1), 8 washes (8 channels from 73), 6 front PARs (6 channels from 137),
+        // 6 floor PARs (from 173), 10 LED bars (5 channels from 209), 6 blinders (2 channels from 259), 2 strobes (from
+        // 271), 2 lasers (dimmer, pattern, color, speed from 275), 2 fog machines (1 channel from 283) at 124 BPM
+        Path projectFile = EXAMPLES_PATH.resolve("designer").resolve("Grand Finale.json");
+        double bar = 4 * 60000.0 / 124;
+        List<Map<String, Integer>> universes = play(projectFile, List.of(
+                new Position("Grand Finale", (long) (2 * bar)),      // the intro in the haze
+                new Position("Grand Finale", (long) (24.1 * bar)),   // the chorus, on its hit
+                new Position("Grand Finale", (long) (36 * bar)),     // the breakdown
+                new Position("Grand Finale", (long) (50.05 * bar))   // the drop
+        ));
+
+        Map<String, Integer> intro = universes.get(0);
+        assertTrue(dmx(intro, 283) > 50 && dmx(intro, 283) < 150, "Light haze");
+        assertEquals(0, dmx(intro, 275), "The lasers are off");
+
+        Map<String, Integer> chorus = universes.get(1);
+        assertEquals(255, dmx(chorus, 283), "A burst of fog");
+        assertTrue(dmx(chorus, 259) > 200, "The blinders hit");
+        assertEquals(List.of(255, 30, 30, 120), List.of(dmx(chorus, 275), dmx(chorus, 276), dmx(chorus, 277), dmx(chorus, 278)),
+                "The lasers fan out in green");
+        assertTrue(dmx(chorus, 8) == 255 && dmx(chorus, 72 - 1) == 255, "The spots are white");
+
+        Map<String, Integer> breakdown = universes.get(2);
+        assertTrue(dmx(breakdown, 210) > dmx(breakdown, 255) && dmx(breakdown, 212) < dmx(breakdown, 257), "The bars are a sunset");
+        assertEquals(0, dmx(breakdown, 275), "The lasers are off");
+
+        Map<String, Integer> drop = universes.get(3);
+        assertEquals(List.of(70, 100, 200), List.of(dmx(drop, 276), dmx(drop, 277), dmx(drop, 278)), "The lasers make a red tunnel");
+        assertEquals(255, dmx(drop, 173), "The floor flashes on the kick");
+        assertTrue(dmx(drop, 76) > dmx(drop, 132), "The washes are a rainbow from red ...");
+        assertTrue(dmx(drop, 78) < dmx(drop, 134), "... to blue");
     }
 
     @Test
@@ -656,5 +692,6 @@ class DesignerProjectCompatibilityTest {
         assertEquals(version7Universes, version2Universes);
         assertTrue(hasLight(version7Universes.get(2)));
     }
+
 
 }

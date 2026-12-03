@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <set>
     <name>Examples</name>
-    <notes>The two examples: "Twelve Lights" (4 moving heads, 4 RGBW PARs, 4 blinders) and "Neon Drive" (18 fixtures on 4 tracks). Their lights are in the designer projects of the same names. Set up the universe of the lighting (Art-Net or sACN) in the settings.</notes>
+    <notes>The examples: "Twelve Lights" (4 moving heads, 4 RGBW PARs, 4 blinders), "Neon Drive" (18 fixtures on 4 tracks) and "Grand Finale" (a concert of 50 fixtures: spots, washes, PARs, LED bars, blinders, strobes, lasers and fog machines). Their lights are in the designer projects of the same names. Set up the universe of the lighting (Art-Net or sACN) in the settings.</notes>
     <compositionList>
         <composition>
             <autoStartNextComposition>false</autoStartNextComposition>
@@ -12,6 +12,11 @@
             <autoStartNextComposition>false</autoStartNextComposition>
             <durationMillis>94041</durationMillis>
             <name>Neon Drive</name>
+        </composition>
+        <composition>
+            <autoStartNextComposition>false</autoStartNextComposition>
+            <durationMillis>144405</durationMillis>
+            <name>Grand Finale</name>
         </composition>
     </compositionList>
 </set>

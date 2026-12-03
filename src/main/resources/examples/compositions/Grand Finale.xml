@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<composition>
+    <durationMillis>144405</durationMillis>
+    <fileList>
+        <audioFile>
+            <active>true</active>
+            <durationMillis>144405</durationMillis>
+            <loop>false</loop>
+            <name>grand_finale.mp3</name>
+            <offsetMillis>0</offsetMillis>
+            <type>AUDIO</type>
+        </audioFile>
+    </fileList>
+    <name>Grand Finale</name>
+</composition>
